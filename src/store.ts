@@ -42,7 +42,7 @@ function rng(seed: number) {
 
 const config: Config = {
   empresa: 'Fênix Pirotecnia (demonstração)',
-  cor: '#d9480f',
+  cor: '#2563eb',
   cnpj: '12.345.678/0001-90',
   uf: 'RN',
   municipio: 2408102,
@@ -234,7 +234,12 @@ const ouvintes = new Set<() => void>()
 function carregar(): Estado {
   try {
     const s = localStorage.getItem(KEY)
-    if (s) return JSON.parse(s)
+    if (s) {
+      const e: Estado = JSON.parse(s)
+      // cores padrão antigas passam para o azul do visual atual
+      if (['#ff7a1a', '#d9480f'].includes(e.config.cor)) e.config.cor = '#2563eb'
+      return e
+    }
     const antigo = localStorage.getItem(KEY_ANTIGA)
     if (antigo) return migrar(JSON.parse(antigo))
   } catch {

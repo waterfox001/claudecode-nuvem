@@ -43,7 +43,7 @@ export function Painel({ go }: { go: Go }) {
   const prod = m30.flatMap((v) => v.linhas).filter((l) => L.item(l.itemId)?.tipo === 'produto').reduce((s, l) => s + l.qtd * l.preco, 0)
   return (
     <>
-      <div className="grid g4">
+      <div className="grid g5">
         <div className="card kpi"><div className="l">Faturamento (30 dias)</div><div className="v">{money(fat)}</div><div className="d">{m30.length} vendas · ticket {money(fat / Math.max(1, m30.length))}</div></div>
         <div className="card kpi"><div className="l">Notas autorizadas</div><div className="v">{notas30.length}</div><div className="d">{e.notas.filter((n) => n.status === 'cancelada').length} canceladas no total</div></div>
         <div className="card kpi"><div className="l">CBS + IBS estimados</div><div className="v">{money(imp)}</div><div className="d">calculados nas notas</div></div>
