@@ -11,3 +11,7 @@ tela da contadora e a Calculadora de Tributos da Receita Federal.
 
 Tudo é simulado: sem valor fiscal. NCM/NBS e alíquotas de exemplo — validar com contador.
 Dados ficam só no navegador (localStorage).
+
+## Novidades (ver docs/PROGRESSO.md)
+Lotes com baixa pelo vencimento mais próximo, emissão em lote/reemissão de notas, conciliação diária da maquininha,
+relatório mensal imprimível para a contadora, modelos de segmento (adega, brinquedos, cafeteria), tour guiado e tela de apresentação.
