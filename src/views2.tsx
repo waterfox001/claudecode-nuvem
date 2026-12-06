@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { acoes, dataBR, horaBR, lookup, money, totalVenda, useEstado } from './store'
 import { testarCalculadora } from './tax'
 import { pgNome, type Go } from './views1'
+import { Orcamento } from './views3'
 import type { Cliente, Item } from './types'
 
 export function Maquininha({ go, pre }: { go: Go; pre?: string }) {
@@ -81,7 +82,7 @@ export function Catalogo() {
       <div className="card">
         <div className="row" style={{ marginBottom: 10, justifyContent: 'flex-end' }}><button className="btn pri" style={{ flex: 'none' }} onClick={() => setEd(vazioItem())}>+ Novo item</button></div>
         <table>
-          <thead><tr><th>Item</th><th>Tipo</th><th>NCM/NBS</th><th>Lote / validade</th><th>Estoque</th><th className="r">Preço</th><th /></tr></thead>
+          <thead><tr><th>Item</th><th>Tipo</th><th>NCM/NBS</th><th>Lote / validade</th><th>Estoque</th><th className="r">Custo</th><th className="r">Preço</th><th className="r">Margem</th><th /></tr></thead>
           <tbody>
             {e.itens.map((i) => (
               <tr key={i.id}>
@@ -89,7 +90,7 @@ export function Catalogo() {
                 <td><span className="tag">{i.tipo}</span></td><td>{i.codigo}</td>
                 <td>{i.lote ? `${i.lote} · ${i.validade}` : '—'}</td>
                 <td style={{ minWidth: 120 }}>{i.tipo === 'produto' ? <><span className={i.estoque < i.minimo ? 'tag warn' : ''}>{i.estoque}</span><div className="progress"><i style={{ width: `${Math.min(100, (i.estoque / Math.max(1, i.minimo * 3)) * 100)}%` }} /></div></> : '—'}</td>
-                <td className="r">{money(i.preco)}</td>
+                <td className="r">{i.custo ? money(i.custo) : '—'}</td><td className="r">{money(i.preco)}</td><td className="r">{i.custo ? <span className={`tag ${(1 - i.custo / i.preco) < 0.35 ? 'warn' : 'ok'}`}>{Math.round((1 - i.custo / i.preco) * 100)}%</span> : '—'}</td>
                 <td className="r"><button className="btn sm" onClick={() => setEd(i)}>Editar</button></td>
               </tr>
             ))}
@@ -101,7 +102,7 @@ export function Catalogo() {
           <div onClick={(x) => x.stopPropagation()}>
             <h2>{ed.nome || 'Novo item'}</h2>
             <div className="row"><div><label>Nome</label><input value={ed.nome} onChange={(x) => set('nome', x.target.value)} /></div><div><label>Tipo</label><select value={ed.tipo} onChange={(x) => set('tipo', x.target.value)}><option value="produto">Produto</option><option value="servico">Serviço</option></select></div></div>
-            <div className="row" style={{ marginTop: 8 }}><div><label>Categoria</label><input value={ed.categoria} onChange={(x) => set('categoria', x.target.value)} /></div><div><label>{ed.tipo === 'produto' ? 'NCM' : 'NBS'}</label><input value={ed.codigo} onChange={(x) => set('codigo', x.target.value)} /></div><div><label>Preço</label><input type="number" value={ed.preco} onChange={(x) => set('preco', +x.target.value)} /></div></div>
+            <div className="row" style={{ marginTop: 8 }}><div><label>Categoria</label><input value={ed.categoria} onChange={(x) => set('categoria', x.target.value)} /></div><div><label>{ed.tipo === 'produto' ? 'NCM' : 'NBS'}</label><input value={ed.codigo} onChange={(x) => set('codigo', x.target.value)} /></div><div><label>Custo</label><input type="number" value={ed.custo ?? 0} onChange={(x) => set('custo', +x.target.value)} /></div><div><label>Preço</label><input type="number" value={ed.preco} onChange={(x) => set('preco', +x.target.value)} /></div></div>
             {ed.tipo === 'produto' && <div className="row" style={{ marginTop: 8 }}><div><label>Estoque</label><input type="number" value={ed.estoque} onChange={(x) => set('estoque', +x.target.value)} /></div><div><label>Mínimo</label><input type="number" value={ed.minimo} onChange={(x) => set('minimo', +x.target.value)} /></div><div><label>Lote</label><input value={ed.lote ?? ''} onChange={(x) => set('lote', x.target.value)} /></div><div><label>Validade</label><input type="date" value={ed.validade ?? ''} onChange={(x) => set('validade', x.target.value)} /></div></div>}
             <div style={{ marginTop: 14, textAlign: 'right' }}><button className="btn" onClick={() => setEd(null)}>Cancelar</button> <button className="btn pri" disabled={!ed.nome} onClick={() => { acoes.salvarItem(ed); setEd(null) }}>Salvar</button></div>
           </div>
@@ -141,6 +142,7 @@ export function Clientes({ go }: { go: Go }) {
 export function Eventos({ go }: { go: Go }) {
   const e = useEstado()
   const L = lookup(e)
+  const [orc, setOrc] = useState<(typeof e.eventos)[number] | null>(null)
   return (
     <>
       <div className="alert info">Diferencial para quem vende e também presta serviço: cada show tem um checklist de segurança e documentos. A lista abaixo é um exemplo — confirme as exigências da sua cidade e dos órgãos competentes.</div>
@@ -156,11 +158,12 @@ export function Eventos({ go }: { go: Go }) {
               </div>
               <div className="progress" style={{ margin: '10px 0' }}><i style={{ width: `${(ok / ev.checklist.length) * 100}%` }} /></div>
               {ev.checklist.map((c, i) => <label key={i} className="check"><input type="checkbox" checked={c.ok} onChange={() => acoes.toggleCheck(ev.id, i)} />{c.texto}</label>)}
-              <div style={{ marginTop: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><b>{money(ev.valor)}</b><button className="btn sm" onClick={() => go('pdv', ev.clienteId)}>Faturar serviço</button></div>
+              <div style={{ marginTop: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><b>{money(ev.valor)}</b><span><button className="btn sm" onClick={() => setOrc(ev)}>Orçamento</button> <button className="btn sm" onClick={() => go('pdv', ev.clienteId)}>Faturar serviço</button></span></div>
             </div>
           )
         })}
       </div>
+      {orc && <Orcamento ev={orc} fechar={() => setOrc(null)} />}
     </>
   )
 }

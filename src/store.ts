@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { Cliente, Config, Estado, Item, LinhaVenda, Nota, Pagamento, Papel, PagamentoMaquina, Venda } from './types'
 import { calcular, type LinhaCalc } from './tax'
 
-const KEY = 'clarao-v3'
+const KEY = 'clarao-v4'
 
 export const money = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 export const dataBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR')
@@ -34,7 +34,7 @@ const config: Config = {
   proximaNota: 1,
 }
 
-const itens: Item[] = [
+const itensBase: Item[] = [
   { id: 'p1', nome: 'Kit Réveillon 49 tiros', tipo: 'produto', categoria: 'Baterias', codigo: '36041000', cst: '000', cClassTrib: '000001', preco: 189.9, unidade: 'UN', estoque: 64, minimo: 20, lote: 'L2611-A', validade: '2028-06-30', classe: 'Classe C' },
   { id: 'p2', nome: 'Bateria 100 tiros colorida', tipo: 'produto', categoria: 'Baterias', codigo: '36041000', cst: '000', cClassTrib: '000001', preco: 329.0, unidade: 'UN', estoque: 18, minimo: 20, lote: 'L2610-C', validade: '2028-03-15', classe: 'Classe C' },
   { id: 'p3', nome: 'Caixa Foguetes de Vara (12 un.)', tipo: 'produto', categoria: 'Foguetes', codigo: '36041000', cst: '000', cClassTrib: '000001', preco: 74.5, unidade: 'CX', estoque: 120, minimo: 40, lote: 'L2609-F', validade: '2027-12-01', classe: 'Classe B' },
@@ -46,6 +46,8 @@ const itens: Item[] = [
   { id: 's2', nome: 'Show pirotécnico — até 15 min', tipo: 'servico', categoria: 'Shows', codigo: '125029000', cst: '000', cClassTrib: '000001', preco: 11900, unidade: 'UN', estoque: 0, minimo: 0 },
   { id: 's3', nome: 'Consultoria e projeto de segurança do evento', tipo: 'servico', categoria: 'Consultoria', codigo: '114109000', cst: '000', cClassTrib: '000001', preco: 1500, unidade: 'UN', estoque: 0, minimo: 0 },
 ]
+
+const itens: Item[] = itensBase.map((i) => ({ ...i, custo: Math.round(i.preco * (i.tipo === 'produto' ? 0.52 : 0.58) * 100) / 100 }))
 
 const clientes: Cliente[] = [
   { id: 'c0', nome: 'Consumidor final', doc: '', cidade: 'Natal', uf: 'RN', municipio: 2408102 },

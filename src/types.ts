@@ -11,6 +11,7 @@ export interface Item {
   cst: string
   cClassTrib: string
   preco: number
+  custo?: number
   unidade: string
   estoque: number
   minimo: number

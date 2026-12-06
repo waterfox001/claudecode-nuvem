@@ -32,6 +32,7 @@ export function Painel({ go }: { go: Go }) {
   const abertas = e.vendas.filter((v) => v.status === 'aberta')
   const semConc = e.maquina.filter((m) => !m.conciliado)
   const eventosPend = e.eventos.filter((ev) => diasAte(ev.data) <= 45 && ev.checklist.some((c) => !c.ok))
+  const custo = m30.reduce((s, x) => s + x.linhas.reduce((a, l) => a + l.qtd * (L.item(l.itemId)?.custo ?? 0), 0), 0)
   const top = useMemo(() => {
     const mapa = new Map<string, number>()
     for (const v of m30) for (const l of v.linhas) mapa.set(l.itemId, (mapa.get(l.itemId) ?? 0) + l.qtd * l.preco)
@@ -44,6 +45,7 @@ export function Painel({ go }: { go: Go }) {
         <div className="card kpi"><div className="l">Faturamento (30 dias)</div><div className="v">{money(fat)}</div><div className="d">{m30.length} vendas · ticket {money(fat / Math.max(1, m30.length))}</div></div>
         <div className="card kpi"><div className="l">Notas autorizadas</div><div className="v">{notas30.length}</div><div className="d">{e.notas.filter((n) => n.status === 'cancelada').length} canceladas no total</div></div>
         <div className="card kpi"><div className="l">CBS + IBS estimados</div><div className="v">{money(imp)}</div><div className="d">calculados nas notas</div></div>
+        <div className="card kpi"><div className="l">Lucro bruto estimado</div><div className="v">{money(fat - custo)}</div><div className="d">margem {fat ? Math.round(((fat - custo) / fat) * 100) : 0}%</div></div>
         <div className="card kpi"><div className="l">Mix produtos × serviços</div><div className="v">{fat ? Math.round((prod / fat) * 100) : 0}% / {fat ? 100 - Math.round((prod / fat) * 100) : 0}%</div><div className="d">receita de fogos / shows</div></div>
       </div>
       <div className="grid g2" style={{ marginTop: 14 }}>
