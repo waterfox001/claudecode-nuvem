@@ -23,7 +23,7 @@ export function Maquininha({ go, pre }: { go: Go; pre?: string }) {
   const aprovar = async () => {
     setMsg('Processando…')
     const p = await acoes.pagamentoMaquina(valor, tipo, tipo === 'credito' ? parc : 1, band, venda?.id)
-    setMsg(p.conciliado ? '✔ APROVADO — venda baixada e nota emitida automaticamente' : '✔ APROVADO — sem venda ligada: concilie abaixo')
+    setMsg(p.conciliado ? 'APROVADO — venda baixada e nota emitida automaticamente' : 'APROVADO — sem venda ligada: concilie abaixo')
     const rest = e.vendas.filter((v) => v.status === 'aberta' && v.id !== venda?.id)
     setVid(rest[0]?.id ?? '')
   }
@@ -84,7 +84,7 @@ export function Catalogo() {
     <>
       <div className="alert info">Códigos NCM/NBS aqui são exemplos para o protótipo. Antes de usar de verdade, confirme cada um com o contador (o NCM define a tributação).</div>
       <div className="card">
-        <div className="row" style={{ marginBottom: 10, justifyContent: 'flex-end' }}><button className="btn" style={{ flex: 'none' }} onClick={() => setImp(true)}>⬆ Importar planilha</button><button className="btn pri" style={{ flex: 'none' }} onClick={() => setEd(vazioItem())}>+ Novo item</button></div>
+        <div className="row" style={{ marginBottom: 10, justifyContent: 'flex-end' }}><button className="btn" style={{ flex: 'none' }} onClick={() => setImp(true)}>Importar planilha</button><button className="btn pri" style={{ flex: 'none' }} onClick={() => setEd(vazioItem())}>+ Novo item</button></div>
         <table>
           <thead><tr><th>Item</th><th>Tipo</th><th>NCM/NBS</th><th>Lote / validade</th><th>Estoque</th><th className="r">Custo</th><th className="r">Preço</th><th className="r">Margem</th><th /></tr></thead>
           <tbody>
@@ -172,7 +172,7 @@ export function Eventos({ go }: { go: Go }) {
           return (
             <div className="card" key={ev.id}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <div><h2 style={{ marginBottom: 2 }}>🎆 {ev.nome}</h2><div className="sub">{L.cliente(ev.clienteId)?.nome} · {ev.cidade} · {dataBR(ev.data)} (em {dias} dias)</div></div>
+                <div><h2 style={{ marginBottom: 2 }}>{ev.nome}</h2><div className="sub">{L.cliente(ev.clienteId)?.nome} · {ev.cidade} · {dataBR(ev.data)} (em {dias} dias)</div></div>
                 <span className={`tag ${ok === ev.checklist.length ? 'ok' : dias < 15 ? 'bad' : 'warn'}`}>{ok}/{ev.checklist.length}</span>
               </div>
               <div className="progress" style={{ margin: '10px 0' }}><i style={{ width: `${(ok / ev.checklist.length) * 100}%` }} /></div>
@@ -221,7 +221,7 @@ export function Contadora() {
       <div className="row noprint" style={{ marginBottom: 14 }}>
         <div className="who" style={{ flex: 'none' }}>{[7, 30, 90].map((d) => <button key={d} className={dias === d ? 'on' : ''} onClick={() => setDias(d)}>{d} dias</button>)}</div>
         <div style={{ textAlign: 'right', flex: 'none' }}>
-          <button className="btn" onClick={csv}>⬇ Baixar CSV</button> <button className="btn" onClick={() => window.print()}>🖨 PDF / imprimir</button> <button className="btn pri" onClick={() => setEnv(true)}>✉ Enviar para a contadora</button>
+          <button className="btn" onClick={csv}>Baixar CSV</button> <button className="btn" onClick={() => window.print()}>PDF / imprimir</button> <button className="btn pri" onClick={() => setEnv(true)}>Enviar para a contadora</button>
         </div>
       </div>
       {env && <div className="alert ok">Simulação: o resumo seria enviado por e-mail com o CSV e o PDF anexados, todo mês no dia 5. (Na versão real, é só informar o e-mail dela.)</div>}
@@ -264,7 +264,7 @@ export function Config() {
           {SEGMENTOS.map((sg) => (
             <button key={sg.id} className="btn" style={{ textAlign: 'left', padding: 14, borderColor: c.segmento === sg.id || (!c.segmento && sg.id === 'fogos') ? sg.cor : undefined, borderWidth: 2 }} aria-pressed={c.segmento === sg.id}
               onClick={() => { if (confirm(`Trocar para “${sg.nome}”? Os dados de demonstração serão refeitos.`)) acoes.aplicarSegmento(sg.id) }}>
-              <div style={{ fontSize: 26 }}>{sg.emoji}</div><b>{sg.nome}</b><div className="mut" style={{ fontSize: 12, marginTop: 4 }}>{sg.descricao}</div>
+              <b>{sg.nome}</b><div className="mut" style={{ fontSize: 12, marginTop: 4 }}>{sg.descricao}</div>
               <div style={{ marginTop: 8, width: 36, height: 8, borderRadius: 4, background: sg.cor }} />
             </button>
           ))}

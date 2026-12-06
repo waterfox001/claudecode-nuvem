@@ -42,7 +42,7 @@ function rng(seed: number) {
 
 const config: Config = {
   empresa: 'Fênix Pirotecnia (demonstração)',
-  cor: '#ff7a1a',
+  cor: '#d9480f',
   cnpj: '12.345.678/0001-90',
   uf: 'RN',
   municipio: 2408102,

@@ -1,22 +1,20 @@
 import { acoes, money, useEstado } from './store'
-import { segmentoPorId } from './segmentos'
 import type { Go } from './views1'
 
-const MODULOS: { icone: string; titulo: string; texto: string; tela: string }[] = [
-  { icone: '🛒', titulo: 'Venda rápida (PDV)', texto: 'Balcão simples, no computador ou no celular. Produtos e serviços na mesma venda.', tela: 'pdv' },
-  { icone: '🧾', titulo: 'Notas fiscais', texto: 'NF-e, NFC-e e NFS-e. Emissão em lote, reemissão e impressão.', tela: 'notas' },
-  { icone: '💳', titulo: 'Maquininha e Pix', texto: 'Pagamento aprovado baixa a venda e emite a nota sozinho.', tela: 'maquininha' },
-  { icone: '🔗', titulo: 'Conciliação diária', texto: 'Confere maquininha × vendas e imprime as divergências.', tela: 'conciliacao' },
-  { icone: '📦', titulo: 'Lote e validade', texto: 'Baixa automática pelo vencimento mais próximo e alerta de vencimento.', tela: 'catalogo' },
-  { icone: '🧮', titulo: 'Contabilidade', texto: 'Relatório mensal em PDF e CSV para a contadora.', tela: 'relatorio' },
-  { icone: '📁', titulo: 'Licenças e documentos', texto: 'Aviso antes de alvarás, vistorias e certificados vencerem.', tela: 'documentos' },
-  { icone: '✨', titulo: 'Pergunte ao Clarão', texto: 'Perguntas em português: “quanto vendi hoje?”, “o que está vencendo?”.', tela: 'assistente' },
+const MODULOS: { titulo: string; texto: string; tela: string }[] = [
+  { titulo: 'Venda rápida (PDV)', texto: 'Balcão simples, no computador ou no celular. Produtos e serviços na mesma venda.', tela: 'pdv' },
+  { titulo: 'Notas fiscais', texto: 'NF-e, NFC-e e NFS-e. Emissão em lote, reemissão e impressão.', tela: 'notas' },
+  { titulo: 'Maquininha e Pix', texto: 'Pagamento aprovado baixa a venda e emite a nota sozinho.', tela: 'maquininha' },
+  { titulo: 'Conciliação diária', texto: 'Confere maquininha × vendas e imprime as divergências.', tela: 'conciliacao' },
+  { titulo: 'Lote e validade', texto: 'Baixa automática pelo vencimento mais próximo e alerta de vencimento.', tela: 'catalogo' },
+  { titulo: 'Contabilidade', texto: 'Relatório mensal em PDF e CSV para a contadora.', tela: 'relatorio' },
+  { titulo: 'Licenças e documentos', texto: 'Aviso antes de alvarás, vistorias e certificados vencerem.', tela: 'documentos' },
+  { titulo: 'Consultas rápidas', texto: 'Perguntas em português: “quanto vendi hoje?”, “o que está vencendo?”.', tela: 'assistente' },
 ]
 
 /** Tela de proposta/apresentação para mostrar ao cliente (imprimível). */
 export function Proposta({ go }: { go: Go }) {
   const e = useEstado()
-  const seg = segmentoPorId(e.config.segmento)
   const pr = e.config.proposta ?? { cliente: '', validade: '', implantacao: 0, mensalidade: 0, obs: '' }
   const set = (p: Partial<typeof pr>) => acoes.config({ proposta: { ...pr, ...p } })
   const hoje = new Date().toLocaleDateString('pt-BR')
@@ -33,13 +31,13 @@ export function Proposta({ go }: { go: Go }) {
         </div>
         <label style={{ marginTop: 8 }}>Observações</label>
         <input value={pr.obs} placeholder="Ex.: inclui treinamento da equipe" onChange={(x) => set({ obs: x.target.value })} />
-        <div style={{ marginTop: 10 }}><button className="btn pri" onClick={() => window.print()}>🖨 Imprimir / salvar em PDF</button></div>
+        <div style={{ marginTop: 10 }}><button className="btn pri" onClick={() => window.print()}>Imprimir / salvar em PDF</button></div>
       </div>
 
-      <div className="card" style={{ textAlign: 'center', padding: 32, background: `linear-gradient(135deg, ${e.config.cor}33, transparent)` }}>
-        <div style={{ fontSize: 44 }}>{seg.emoji}</div>
-        <h1 style={{ fontSize: 30, margin: '6px 0' }}>Clarão para {e.config.empresa.replace(' (demonstração)', '')}</h1>
-        <div style={{ fontSize: 17 }} className="mut">Vendas, notas fiscais e controle do dia a dia em um só lugar — simples de usar, pensado para quem não é de tecnologia.</div>
+      <div className="card hero">
+        <div className="eyebrow">Proposta comercial</div>
+        <h1>Clarão para {e.config.empresa.replace(' (demonstração)', '')}</h1>
+        <p className="lead">Vendas, notas fiscais e controle do dia a dia em um só lugar — simples de usar, pensado para quem não é de tecnologia.</p>
         {pr.cliente && <div style={{ marginTop: 12 }}><b>Proposta para {pr.cliente}</b> · {hoje}{pr.validade && ` · válida até ${new Date(pr.validade + 'T12:00:00').toLocaleDateString('pt-BR')}`}</div>}
       </div>
 
@@ -47,17 +45,16 @@ export function Proposta({ go }: { go: Go }) {
       <div className="grid g4">
         {MODULOS.map((m) => (
           <div key={m.titulo} className="card">
-            <div style={{ fontSize: 26 }}>{m.icone}</div>
             <b>{m.titulo}</b>
             <div className="mut" style={{ fontSize: 13, margin: '6px 0 10px' }}>{m.texto}</div>
-            <button className="btn sm noprint" onClick={() => go(m.tela)}>Ver na prática →</button>
+            <button className="btn sm noprint" onClick={() => go(m.tela)}>Ver na prática</button>
           </div>
         ))}
       </div>
 
       <h2 style={{ margin: '18px 0 10px' }}>Como é o dia a dia</h2>
       <div className="grid g4">
-        {['1. Você vende no balcão ou no celular', '2. O cliente paga no cartão ou Pix', '3. A venda é baixada e a nota sai sozinha', '4. No fim do mês, a contadora recebe tudo pronto'].map((t) => <div className="card kpi" key={t}><div className="v" style={{ fontSize: 16 }}>{t}</div></div>)}
+        {['1. Você vende no balcão ou no celular', '2. O cliente paga no cartão ou Pix', '3. A venda é baixada e a nota sai sozinha', '4. No fim do mês, a contadora recebe tudo pronto'].map((t) => <div className="card passo" key={t}><span>{t.slice(0, 1)}</span>{t.slice(3)}</div>)}
       </div>
 
       <div className="grid g2" style={{ marginTop: 18 }}>

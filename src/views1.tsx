@@ -60,13 +60,13 @@ export function Painel({ go }: { go: Go }) {
         </div>
         <div className="card">
           <h2>Atenção hoje</h2>
-          {abertas.length > 0 && <div className="alert info">💳 {abertas.length} venda(s) aguardando pagamento. <button className="btn sm" onClick={() => go('maquininha')}>Abrir maquininha</button></div>}
-          {semNota.length > 0 && <div className="alert bad">🧾 {semNota.length} venda(s) paga(s) sem nota. <button className="btn sm" onClick={() => go('vendas')}>Resolver</button></div>}
-          {semConc.length > 0 && <div className="alert warn">🔗 {semConc.length} divergência(s) entre maquininha e vendas. <button className="btn sm" onClick={() => go('conciliacao')}>Conciliar</button></div>}
-          {baixo.map((i) => <div key={i.id} className="alert warn">📦 Estoque baixo: <b>{i.nome}</b> ({i.estoque} un., mínimo {i.minimo})</div>)}
-          {vencendo.map(({ i, l }) => <div key={i.id + l.codigo} className="alert bad">⏳ Lote <b>{l.codigo}</b> de {i.nome} ({l.qtd} un.) {diasAte(l.validade) < 0 ? `venceu há ${-diasAte(l.validade)} dias` : `vence em ${diasAte(l.validade)} dias`}{i.lote === l.codigo && ' — sai primeiro nas vendas'}</div>)}
-          {docsVenc.map((d) => <div key={d.id} className="alert bad">📁 <b>{d.nome}</b> vence em {diasAte(d.validade)} dias. <button className="btn sm" onClick={() => go('documentos')}>Ver</button></div>)}
-          {eventosPend.map((ev) => <div key={ev.id} className="alert warn">🎆 <b>{ev.nome}</b> em {diasAte(ev.data)} dias — {ev.checklist.filter((c) => !c.ok).length} pendência(s) de segurança. <button className="btn sm" onClick={() => go('eventos')}>Ver</button></div>)}
+          {abertas.length > 0 && <div className="alert info">{abertas.length} venda(s) aguardando pagamento. <button className="btn sm" onClick={() => go('maquininha')}>Abrir maquininha</button></div>}
+          {semNota.length > 0 && <div className="alert bad">{semNota.length} venda(s) paga(s) sem nota. <button className="btn sm" onClick={() => go('vendas')}>Resolver</button></div>}
+          {semConc.length > 0 && <div className="alert warn">{semConc.length} divergência(s) entre maquininha e vendas. <button className="btn sm" onClick={() => go('conciliacao')}>Conciliar</button></div>}
+          {baixo.map((i) => <div key={i.id} className="alert warn">Estoque baixo: <b>{i.nome}</b> ({i.estoque} un., mínimo {i.minimo})</div>)}
+          {vencendo.map(({ i, l }) => <div key={i.id + l.codigo} className="alert bad">Lote <b>{l.codigo}</b> de {i.nome} ({l.qtd} un.) {diasAte(l.validade) < 0 ? `venceu há ${-diasAte(l.validade)} dias` : `vence em ${diasAte(l.validade)} dias`}{i.lote === l.codigo && ' — sai primeiro nas vendas'}</div>)}
+          {docsVenc.map((d) => <div key={d.id} className="alert bad"><b>{d.nome}</b> vence em {diasAte(d.validade)} dias. <button className="btn sm" onClick={() => go('documentos')}>Ver</button></div>)}
+          {eventosPend.map((ev) => <div key={ev.id} className="alert warn"><b>{ev.nome}</b> em {diasAte(ev.data)} dias — {ev.checklist.filter((c) => !c.ok).length} pendência(s) de segurança. <button className="btn sm" onClick={() => go('eventos')}>Ver</button></div>)}
           {!abertas.length && !semNota.length && !baixo.length && !vencendo.length && !eventosPend.length && !docsVenc.length && <div className="alert ok">Tudo em dia.</div>}
         </div>
       </div>
@@ -131,8 +131,8 @@ export function Pdv({ go, pre }: { go: Go; pre?: string }) {
       <div className="card">
         <div className="row" style={{ marginBottom: 12 }}>
           <div className="who" style={{ flex: 'none' }}>
-            <button className={aba === 'produto' ? 'on' : ''} onClick={() => setAba('produto')}>🎆 Produtos</button>
-            <button className={aba === 'servico' ? 'on' : ''} onClick={() => setAba('servico')}>🛠 Serviços</button>
+            <button className={aba === 'produto' ? 'on' : ''} onClick={() => setAba('produto')}>Produtos</button>
+            <button className={aba === 'servico' ? 'on' : ''} onClick={() => setAba('servico')}>Serviços</button>
           </div>
           <input placeholder="Buscar…" value={busca} onChange={(x) => setBusca(x.target.value)} />
         </div>
@@ -158,7 +158,7 @@ export function Pdv({ go, pre }: { go: Go; pre?: string }) {
                 <td>{L.item(l.itemId)?.nome}</td>
                 <td style={{ width: 70 }}><input type="number" min={1} value={l.qtd} onChange={(x) => setCart(cart.map((c) => (c.itemId === l.itemId ? { ...c, qtd: Math.max(1, +x.target.value) } : c)))} /></td>
                 <td className="r">{money(l.qtd * l.preco)}</td>
-                <td><button className="btn sm" onClick={() => setCart(cart.filter((c) => c.itemId !== l.itemId))}>✕</button></td>
+                <td><button className="btn sm" onClick={() => setCart(cart.filter((c) => c.itemId !== l.itemId))}>Remover</button></td>
               </tr>
             ))}
           </tbody>
@@ -178,7 +178,7 @@ export function Pdv({ go, pre }: { go: Go; pre?: string }) {
         <label>Pagamento</label>
         <select value={pg} onChange={(x) => setPg(x.target.value as Pagamento)}>{Object.entries(PG).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         <button className="btn pri" style={{ width: '100%', marginTop: 12 }} disabled={!cart.length || busy} onClick={finalizar}>
-          {cartao ? 'Enviar para a maquininha →' : 'Receber e emitir notas'}
+          {cartao ? 'Enviar para a maquininha' : 'Receber e emitir notas'}
         </button>
         {pg === 'pix' && <button className="btn" style={{ width: '100%', marginTop: 8 }} disabled={!cart.length} onClick={gerarPix}>Gerar QR Code Pix</button>}
       </div>
@@ -195,7 +195,7 @@ export function Vendas({ go, pre }: { go: Go; pre?: string }) {
   const [msg, setMsg] = useState('')
   return (
     <>
-    {pend.length > 0 && <div className="alert bad" role="status">🧾 {pend.length} venda(s) paga(s) sem nota fiscal. <button className="btn sm pri" onClick={async () => { const k = await acoes.emitirPendentes(); setMsg(`${k} venda(s) com notas emitidas (simuladas).`) }}>Emitir todas de uma vez</button></div>}
+    {pend.length > 0 && <div className="alert bad" role="status">{pend.length} venda(s) paga(s) sem nota fiscal. <button className="btn sm pri" onClick={async () => { const k = await acoes.emitirPendentes(); setMsg(`${k} venda(s) com notas emitidas (simuladas).`) }}>Emitir todas de uma vez</button></div>}
     {msg && <div className="alert ok" role="status">{msg}</div>}
     <div className="card">
       <table>
@@ -240,7 +240,7 @@ export function Notas() {
       <div className="who" style={{ marginBottom: 12, width: 'fit-content' }}>
         {['todas', 'NF-e', 'NFC-e', 'NFS-e'].map((t) => <button key={t} className={f === t ? 'on' : ''} onClick={() => setF(t)}>{t}</button>)}
       </div>
-      {reemitiveis > 0 && <div className="alert warn" role="status">♻ {reemitiveis} nota(s) cancelada(s) ainda sem substituta. <button className="btn sm pri" onClick={async () => { const k = await acoes.reemitirCanceladas(); setMsg(`${k} nota(s) reemitida(s) com número novo (simuladas).`) }}>Reemitir todas</button></div>}
+      {reemitiveis > 0 && <div className="alert warn" role="status">{reemitiveis} nota(s) cancelada(s) ainda sem substituta. <button className="btn sm pri" onClick={async () => { const k = await acoes.reemitirCanceladas(); setMsg(`${k} nota(s) reemitida(s) com número novo (simuladas).`) }}>Reemitir todas</button></div>}
       {msg && <div className="alert ok" role="status">{msg}</div>}
       <div className="card">
         <table>
@@ -270,9 +270,9 @@ export function Notas() {
                 <button className={aba === 'xml' ? 'on' : ''} onClick={() => setAba('xml')}>XML</button>
               </div>
               <div style={{ textAlign: 'right', flex: 'none' }}>
-                <button className="btn" onClick={() => window.print()}>🖨 Imprimir</button>{' '}
+                <button className="btn" onClick={() => window.print()}>Imprimir</button>{' '}
                 {nota.status === 'autorizada' && <button className="btn" onClick={() => acoes.cancelarNota(nota.id)}>Cancelar nota</button>}{' '}
-                {nota.status === 'cancelada' && !substituta(nota) && <button className="btn pri" onClick={async () => { await acoes.reemitirNota(nota.id); setSel(null); setMsg('Nota reemitida com número novo (simulada).') }}>♻ Reemitir</button>}{' '}
+                {nota.status === 'cancelada' && !substituta(nota) && <button className="btn pri" onClick={async () => { await acoes.reemitirNota(nota.id); setSel(null); setMsg('Nota reemitida com número novo (simulada).') }}>Reemitir</button>}{' '}
                 <button className="btn" onClick={() => setSel(null)}>Fechar</button>
               </div>
             </div>

@@ -34,7 +34,7 @@ export function RelatorioMensal() {
       <div className="row noprint" style={{ marginBottom: 14 }}>
         <div><label htmlFor="mrel">Mês do relatório</label>
           <select id="mrel" value={sel} onChange={(x) => setSel(+x.target.value)}>{meses.map((m, i) => <option key={i} value={i}>{NOMES[m.mes]} de {m.ano}</option>)}</select></div>
-        <div style={{ textAlign: 'right', flex: 'none' }}><button className="btn pri" onClick={() => window.print()}>🖨 Imprimir / salvar em PDF</button></div>
+        <div style={{ textAlign: 'right', flex: 'none' }}><button className="btn pri" onClick={() => window.print()}>Imprimir / salvar em PDF</button></div>
       </div>
       <div className="alert info noprint">Dica: na janela de impressão escolha “Salvar como PDF”. O relatório sai em folha branca, pronto para enviar à contadora.</div>
       <div className="card relatorio">

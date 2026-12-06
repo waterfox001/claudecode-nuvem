@@ -57,10 +57,10 @@ export function Assistente() {
   const perguntar = (t: string) => { if (t.trim()) { setHist([{ q: t, a: responder(t) }, ...hist]); setQ('') } }
   return (
     <div className="card" style={{ maxWidth: 780 }}>
-      <div className="alert info">Pergunte em português sobre o seu negócio. As respostas vêm dos dados do sistema (neste protótipo, regras simples; na versão final, uma IA que só responde com base nos dados da empresa).</div>
+      <div className="alert info">Pergunte em português sobre o seu negócio. As respostas vêm dos dados do sistema.</div>
       <div className="row"><input placeholder="Ex.: quanto vendi esta semana?" value={q} onChange={(x) => setQ(x.target.value)} onKeyDown={(x) => x.key === 'Enter' && perguntar(q)} /><button className="btn pri" style={{ flex: 'none' }} onClick={() => perguntar(q)}>Perguntar</button></div>
       <div style={{ margin: '10px 0' }}>{SUGESTOES.map((s) => <button key={s} className="btn sm" style={{ margin: '0 6px 6px 0' }} onClick={() => perguntar(s)}>{s}</button>)}</div>
-      {hist.map((h, i) => <div key={i} style={{ margin: '12px 0' }}><div className="mut">🧑 {h.q}</div><div style={{ whiteSpace: 'pre-line', marginTop: 4 }}>✨ {h.a}</div></div>)}
+      {hist.map((h, i) => <div key={i} style={{ margin: '12px 0' }}><div className="mut">{h.q}</div><div style={{ whiteSpace: 'pre-line', marginTop: 4 }}>{h.a}</div></div>)}
     </div>
   )
 }
@@ -73,7 +73,7 @@ export function Orcamento({ ev, fechar }: { ev: Evento; fechar: () => void }) {
   return (
     <div className="modal" role="dialog" aria-modal="true" onClick={fechar}>
       <div onClick={(x) => x.stopPropagation()}>
-        <div className="noprint" style={{ textAlign: 'right', marginBottom: 8 }}><button className="btn" onClick={() => window.print()}>🖨 Imprimir / salvar PDF</button> <button className="btn" onClick={fechar}>Fechar</button></div>
+        <div className="noprint" style={{ textAlign: 'right', marginBottom: 8 }}><button className="btn" onClick={() => window.print()}>Imprimir / salvar PDF</button> <button className="btn" onClick={fechar}>Fechar</button></div>
         <div className="danfe">
           <h2 style={{ color: '#111' }}>ORÇAMENTO — {e.config.empresa}</h2>
           <div>CNPJ {e.config.cnpj} · {e.config.cidade}/{e.config.uf}</div><hr />

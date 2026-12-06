@@ -5,7 +5,7 @@ import type { Go } from './views1'
 interface Passo { tela: string; titulo: string; texto: string }
 
 const PASSOS: Passo[] = [
-  { tela: 'painel', titulo: 'Bem-vindo ao Clarão 👋', texto: 'Este é o Painel: mostra o que vendeu, quanto de imposto foi estimado e os avisos do dia (estoque baixo, lote vencendo, documentos). Tudo aqui é simulado, sem valor fiscal.' },
+  { tela: 'painel', titulo: 'Bem-vindo ao Clarão ', texto: 'Este é o Painel: mostra o que vendeu, quanto de imposto foi estimado e os avisos do dia (estoque baixo, lote vencendo, documentos). Tudo aqui é simulado, sem valor fiscal.' },
   { tela: 'pdv', titulo: 'Nova venda', texto: 'Toque nos produtos para montar a venda, escolha o cliente e a forma de pagamento. O sistema mostra os tributos na hora e já avisa quais notas serão geradas.' },
   { tela: 'maquininha', titulo: 'Maquininha e Pix', texto: 'Quando o cliente paga no cartão ou no Pix, a venda é baixada sozinha e a nota sai automaticamente. Aqui você simula esse aviso.' },
   { tela: 'conciliacao', titulo: 'Conciliação diária', texto: 'Todo dia o sistema confere o que a maquininha recebeu com o que foi vendido e lista o que não bate, para você resolver e imprimir o relatório.' },
@@ -36,8 +36,8 @@ export function Tour({ go, fechar }: { go: Go; fechar: () => void }) {
       <div style={{ display: 'flex', gap: 8, justifyContent: 'space-between' }}>
         <button className="btn" onClick={sair}>Pular tour</button>
         <span>
-          {i > 0 && <button className="btn" onClick={() => setI(i - 1)}>← Voltar</button>}{' '}
-          {i < PASSOS.length - 1 ? <button className="btn pri" onClick={() => setI(i + 1)}>Próximo →</button> : <button className="btn pri" onClick={sair}>Concluir ✔</button>}
+          {i > 0 && <button className="btn" onClick={() => setI(i - 1)}> Voltar</button>}{' '}
+          {i < PASSOS.length - 1 ? <button className="btn pri" onClick={() => setI(i + 1)}>Próximo</button> : <button className="btn pri" onClick={sair}>Concluir </button>}
         </span>
       </div>
     </div>

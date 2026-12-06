@@ -53,7 +53,7 @@ export function PixModal({ venda, fechar }: { venda: Venda; fechar: () => void }
         {img && <img src={img} alt="QR Code Pix simulado" style={{ background: '#fff', padding: 8, borderRadius: 10, margin: '12px 0' }} />}
         <div className="mut" style={{ fontSize: 12, wordBreak: 'break-all' }}>{codigo}</div>
         <div className="alert warn" style={{ marginTop: 10, fontSize: 12 }}>QR de demonstração. Na versão real, é gerado pelo banco/gateway e o pagamento chega por aviso automático.</div>
-        {ok ? <div className="alert ok">✔ Pix recebido — venda baixada e nota emitida.</div> : <button className="btn pri" onClick={pagar}>Simular Pix recebido</button>}
+        {ok ? <div className="alert ok">Pix recebido — venda baixada e nota emitida.</div> : <button className="btn pri" onClick={pagar}>Simular Pix recebido</button>}
         <div style={{ marginTop: 10 }}><button className="btn" onClick={fechar}>Fechar</button></div>
       </div>
     </div>
@@ -87,7 +87,7 @@ export function ImportarCsv({ fechar }: { fechar: () => void }) {
       <div onClick={(x) => x.stopPropagation()}>
         <h2>Importar produtos e serviços (planilha CSV)</h2>
         <p className="mut" style={{ fontSize: 13 }}>No Excel: salvar como “CSV (separado por ponto e vírgula)”. Colunas: nome; tipo (produto/serviço); categoria; código NCM/NBS; preço; custo; estoque; mínimo; lote; validade.</p>
-        <button className="btn" onClick={baixar}>⬇ Baixar planilha-modelo</button>
+        <button className="btn" onClick={baixar}>Baixar planilha-modelo</button>
         <div style={{ margin: '12px 0' }}><input type="file" accept=".csv,text/csv" onChange={(x) => x.target.files?.[0] && ler(x.target.files[0])} /></div>
         {msg && <div className="alert ok">{msg}</div>}
         <div style={{ textAlign: 'right' }}><button className="btn" onClick={fechar}>Fechar</button></div>

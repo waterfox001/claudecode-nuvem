@@ -35,7 +35,7 @@ export function Conciliacao() {
       <div className="row noprint" style={{ marginBottom: 14 }}>
         <div style={{ flex: 'none' }}><label htmlFor="cdia">Dia conferido</label><input id="cdia" type="date" value={dia} onChange={(x) => x.target.value && setDia(x.target.value)} /></div>
         <div style={{ flex: 'none', alignSelf: 'end' }}><button className="btn" onClick={() => setDia(ontem)}>Ontem</button> <button className="btn" onClick={() => setDia(diaLocal(new Date().toISOString()))}>Hoje</button></div>
-        <div style={{ textAlign: 'right', alignSelf: 'end', flex: 'none' }}><button className="btn pri" onClick={() => window.print()}>🖨 Imprimir relatório de divergências</button></div>
+        <div style={{ textAlign: 'right', alignSelf: 'end', flex: 'none' }}><button className="btn pri" onClick={() => window.print()}>Imprimir relatório de divergências</button></div>
       </div>
       {diasComDiv.length > 0 && (
         <div className="noprint" style={{ marginBottom: 14 }}>
@@ -57,7 +57,7 @@ export function Conciliacao() {
 
       <div className="card" style={{ marginBottom: 14 }}>
         <h2>Divergências do dia</h2>
-        {!abertas.length && <div className="alert ok">Nenhuma divergência em aberto neste dia. ✔</div>}
+        {!abertas.length && <div className="alert ok">Nenhuma divergência em aberto neste dia. </div>}
         {abertas.map((d) => {
           const pag = d.pagId ? e.maquina.find((m) => m.id === d.pagId) : undefined
           return (

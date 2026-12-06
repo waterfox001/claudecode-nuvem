@@ -8,7 +8,6 @@ import type { Item } from './types'
 export interface Segmento {
   id: string
   nome: string
-  emoji: string
   descricao: string
   empresa: string
   cor: string
@@ -46,11 +45,11 @@ const ITENS_FOGOS: Item[] = [
 
 export const SEGMENTOS: Segmento[] = [
   {
-    id: 'fogos', nome: 'Fogos de artifício', emoji: '🎆', descricao: 'Loja de fogos e shows pirotécnicos, com lote, validade e checklist de segurança.',
-    empresa: 'Fênix Pirotecnia (demonstração)', cor: '#ff7a1a', eventos: true, itens: ITENS_FOGOS,
+    id: 'fogos', nome: 'Fogos de artifício', descricao: 'Loja de fogos e shows pirotécnicos, com lote, validade e checklist de segurança.',
+    empresa: 'Fênix Pirotecnia (demonstração)', cor: '#d9480f', eventos: true, itens: ITENS_FOGOS,
   },
   {
-    id: 'adega', nome: 'Adega e bebidas', emoji: '🍷', descricao: 'Vinhos, cervejas e queijos, com validade dos lotes e serviço de degustação.',
+    id: 'adega', nome: 'Adega e bebidas', descricao: 'Vinhos, cervejas e queijos, com validade dos lotes e serviço de degustação.',
     empresa: 'Adega Vale Verde (demonstração)', cor: '#a8324a', eventos: false,
     itens: [
       prod(['a1', 'Vinho tinto seco 750 ml', 'Vinhos', 69.9, 80, 24, 'V2601-A', 540]),
@@ -66,7 +65,7 @@ export const SEGMENTOS: Segmento[] = [
     ],
   },
   {
-    id: 'brinquedos', nome: 'Loja de brinquedos', emoji: '🧸', descricao: 'Brinquedos e jogos por categoria, estoque mínimo e serviço de embalagem para presente.',
+    id: 'brinquedos', nome: 'Loja de brinquedos', descricao: 'Brinquedos e jogos por categoria, estoque mínimo e serviço de embalagem para presente.',
     empresa: 'Toca do Coelho Brinquedos (demonstração)', cor: '#1f9d8b', eventos: false,
     itens: [
       prod(['b1', 'Quebra-cabeça 200 peças', 'Jogos', 39.9, 70, 20]),
@@ -82,7 +81,7 @@ export const SEGMENTOS: Segmento[] = [
     ],
   },
   {
-    id: 'cafe', nome: 'Cafeteria e padaria', emoji: '☕', descricao: 'Café, pães e doces com validade curta e encomenda de salgados para eventos.',
+    id: 'cafe', nome: 'Cafeteria e padaria', descricao: 'Café, pães e doces com validade curta e encomenda de salgados para eventos.',
     empresa: 'Café Grão Dourado (demonstração)', cor: '#8a5a2b', eventos: false,
     itens: [
       prod(['k1', 'Café especial 250 g (torrado)', 'Cafés', 32.0, 60, 20, 'K2611-A', 60]),
