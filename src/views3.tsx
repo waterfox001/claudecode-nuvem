@@ -25,14 +25,14 @@ export function Assistente() {
       const ns = e.notas.filter((n) => n.status === 'autorizada' && Date.now() - new Date(n.data).getTime() < per * 86400000)
       return `${nomePer}: CBS ${money(ns.reduce((s, n) => s + n.tributos.vCBS, 0))}, IBS ${money(ns.reduce((s, n) => s + n.tributos.vIBS, 0))}, ISS informativo ${money(ns.reduce((s, n) => s + n.tributos.vISS, 0))}.`
     }
-    if (x.includes('vendi') || x.includes('faturei') || x.includes('faturamento') || x.includes('vendas')) {
-      return `${nomePer}: ${vs.length} venda(s), total ${money(vs.reduce((s, v) => s + totalVenda(v), 0))}.`
-    }
     if (x.includes('mais vendido') || x.includes('produto')) {
       const m = new Map<string, number>()
       for (const v of dentro(30)) for (const l of v.linhas) m.set(l.itemId, (m.get(l.itemId) ?? 0) + l.qtd * l.preco)
       const top = [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3)
       return top.map(([id, v], i) => `${i + 1}. ${L.item(id)?.nome} — ${money(v)}`).join('\n')
+    }
+    if (x.includes('vendi') || x.includes('faturei') || x.includes('faturamento') || x.includes('vendas')) {
+      return `${nomePer}: ${vs.length} venda(s), total ${money(vs.reduce((s, v) => s + totalVenda(v), 0))}.`
     }
     if (x.includes('cliente')) {
       const m = new Map<string, number>()
