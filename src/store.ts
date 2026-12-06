@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { Cliente, Config, Estado, Item, LinhaVenda, Nota, Pagamento, Papel, PagamentoMaquina, Venda } from './types'
 import { calcular, type LinhaCalc } from './tax'
 
-const KEY = 'clarao-v4'
+const KEY = 'clarao-v5'
 
 export const money = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 export const dataBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR')
@@ -164,7 +164,19 @@ function gerarSeed(): Estado {
     ev('Casamento Albuquerque', 'Parnamirim', 9, 4800, 'c4', 6),
     ev('Aniversário do Hotel Costa Dourada', 'Tibau do Sul', 41, 11900, 'c3', 1),
   ]
-  return { config: cfg, itens, clientes, vendas, notas, maquina, eventos, papel: 'admin', seq: 1000 }
+  const dd = (d: number) => {
+    const x = new Date(hoje)
+    x.setDate(x.getDate() + d)
+    return x.toISOString().slice(0, 10)
+  }
+  const documentos = [
+    { id: 'd1', nome: 'Certificado de registro de produtos controlados', orgao: 'Exército (exemplo)', validade: dd(300) },
+    { id: 'd2', nome: 'Auto de vistoria do depósito (AVCB)', orgao: 'Corpo de Bombeiros (exemplo)', validade: dd(38) },
+    { id: 'd3', nome: 'Alvará de funcionamento', orgao: 'Prefeitura (exemplo)', validade: dd(150) },
+    { id: 'd4', nome: 'Certificado digital A1 (emissão de notas)', orgao: 'Autoridade certificadora (exemplo)', validade: dd(75) },
+    { id: 'd5', nome: 'Seguro de responsabilidade civil', orgao: 'Seguradora (exemplo)', validade: dd(210) },
+  ]
+  return { documentos, config: cfg, itens, clientes, vendas, notas, maquina, eventos, papel: 'admin', seq: 1000 }
 }
 
 let estado: Estado = carregar()
@@ -220,6 +232,12 @@ export const acoes = {
   salvarItem(it: Item) {
     const existe = estado.itens.some((i) => i.id === it.id)
     set({ itens: existe ? estado.itens.map((i) => (i.id === it.id ? it : i)) : [...estado.itens, it] })
+  },
+  docValidade(id: string, validade: string) {
+    set({ documentos: estado.documentos.map((d) => (d.id === id ? { ...d, validade } : d)) })
+  },
+  importarItens(novos: Item[]) {
+    set({ itens: [...estado.itens, ...novos] })
   },
   salvarCliente(c: Cliente) {
     const existe = estado.clientes.some((i) => i.id === c.id)

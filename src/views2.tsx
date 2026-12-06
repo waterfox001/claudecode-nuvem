@@ -3,6 +3,7 @@ import { acoes, dataBR, horaBR, lookup, money, totalVenda, useEstado } from './s
 import { testarCalculadora } from './tax'
 import { pgNome, type Go } from './views1'
 import { Orcamento } from './views3'
+import { ImportarCsv } from './views4'
 import type { Cliente, Item } from './types'
 
 export function Maquininha({ go, pre }: { go: Go; pre?: string }) {
@@ -75,12 +76,13 @@ const vazioItem = (): Item => ({ id: `i${Date.now()}`, nome: '', tipo: 'produto'
 export function Catalogo() {
   const e = useEstado()
   const [ed, setEd] = useState<Item | null>(null)
+  const [imp, setImp] = useState(false)
   const set = (k: keyof Item, v: string | number) => ed && setEd({ ...ed, [k]: v })
   return (
     <>
       <div className="alert info">Códigos NCM/NBS aqui são exemplos para o protótipo. Antes de usar de verdade, confirme cada um com o contador (o NCM define a tributação).</div>
       <div className="card">
-        <div className="row" style={{ marginBottom: 10, justifyContent: 'flex-end' }}><button className="btn pri" style={{ flex: 'none' }} onClick={() => setEd(vazioItem())}>+ Novo item</button></div>
+        <div className="row" style={{ marginBottom: 10, justifyContent: 'flex-end' }}><button className="btn" style={{ flex: 'none' }} onClick={() => setImp(true)}>⬆ Importar planilha</button><button className="btn pri" style={{ flex: 'none' }} onClick={() => setEd(vazioItem())}>+ Novo item</button></div>
         <table>
           <thead><tr><th>Item</th><th>Tipo</th><th>NCM/NBS</th><th>Lote / validade</th><th>Estoque</th><th className="r">Custo</th><th className="r">Preço</th><th className="r">Margem</th><th /></tr></thead>
           <tbody>
@@ -97,6 +99,7 @@ export function Catalogo() {
           </tbody>
         </table>
       </div>
+      {imp && <ImportarCsv fechar={() => setImp(false)} />}
       {ed && (
         <div className="modal" onClick={() => setEd(null)}>
           <div onClick={(x) => x.stopPropagation()}>

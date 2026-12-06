@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { acoes, dataBR, horaBR, lookup, money, totalVenda, useEstado } from './store'
 import { calcular } from './tax'
+import { PixModal } from './views4'
 import type { LinhaVenda, Nota, Pagamento, Tributos } from './types'
 
 export type Go = (v: string, arg?: string) => void
@@ -33,6 +34,7 @@ export function Painel({ go }: { go: Go }) {
   const semConc = e.maquina.filter((m) => !m.conciliado)
   const eventosPend = e.eventos.filter((ev) => diasAte(ev.data) <= 45 && ev.checklist.some((c) => !c.ok))
   const custo = m30.reduce((s, x) => s + x.linhas.reduce((a, l) => a + l.qtd * (L.item(l.itemId)?.custo ?? 0), 0), 0)
+  const docsVenc = e.documentos.filter((d) => diasAte(d.validade) < 60)
   const top = useMemo(() => {
     const mapa = new Map<string, number>()
     for (const v of m30) for (const l of v.linhas) mapa.set(l.itemId, (mapa.get(l.itemId) ?? 0) + l.qtd * l.preco)
@@ -63,8 +65,9 @@ export function Painel({ go }: { go: Go }) {
           {semConc.length > 0 && <div className="alert warn">🔗 {semConc.length} pagamento(s) da maquininha sem venda ligada. <button className="btn sm" onClick={() => go('maquininha')}>Conciliar</button></div>}
           {baixo.map((i) => <div key={i.id} className="alert warn">📦 Estoque baixo: <b>{i.nome}</b> ({i.estoque} un., mínimo {i.minimo})</div>)}
           {vencendo.map((i) => <div key={i.id} className="alert bad">⏳ Lote <b>{i.lote}</b> de {i.nome} vence em {diasAte(i.validade!)} dias</div>)}
+          {docsVenc.map((d) => <div key={d.id} className="alert bad">📁 <b>{d.nome}</b> vence em {diasAte(d.validade)} dias. <button className="btn sm" onClick={() => go('documentos')}>Ver</button></div>)}
           {eventosPend.map((ev) => <div key={ev.id} className="alert warn">🎆 <b>{ev.nome}</b> em {diasAte(ev.data)} dias — {ev.checklist.filter((c) => !c.ok).length} pendência(s) de segurança. <button className="btn sm" onClick={() => go('eventos')}>Ver</button></div>)}
-          {!abertas.length && !semNota.length && !baixo.length && !vencendo.length && !eventosPend.length && <div className="alert ok">Tudo em dia.</div>}
+          {!abertas.length && !semNota.length && !baixo.length && !vencendo.length && !eventosPend.length && !docsVenc.length && <div className="alert ok">Tudo em dia.</div>}
         </div>
       </div>
       <div className="grid g2" style={{ marginTop: 14 }}>
@@ -117,6 +120,11 @@ export function Pdv({ go, pre }: { go: Go; pre?: string }) {
     setBusy(false)
     setCart([])
     go('notas')
+  }
+  const gerarPix = () => {
+    const v = acoes.novaVenda(cli, cart, 'pix', 'balcao')
+    setCart([])
+    go('vendas', v.id)
   }
   return (
     <div className="pos">
@@ -171,14 +179,17 @@ export function Pdv({ go, pre }: { go: Go; pre?: string }) {
         <button className="btn pri" style={{ width: '100%', marginTop: 12 }} disabled={!cart.length || busy} onClick={finalizar}>
           {cartao ? 'Enviar para a maquininha →' : 'Receber e emitir notas'}
         </button>
+        {pg === 'pix' && <button className="btn" style={{ width: '100%', marginTop: 8 }} disabled={!cart.length} onClick={gerarPix}>Gerar QR Code Pix</button>}
       </div>
     </div>
   )
 }
 
-export function Vendas({ go }: { go: Go }) {
+export function Vendas({ go, pre }: { go: Go; pre?: string }) {
   const e = useEstado()
   const L = lookup(e)
+  const [pix, setPix] = useState<string | undefined>(pre)
+  const vendaPix = e.vendas.find((v) => v.id === pix)
   return (
     <div className="card">
       <table>
@@ -192,13 +203,14 @@ export function Vendas({ go }: { go: Go }) {
               <td className="r">{money(totalVenda(v))}</td>
               <td className="r">
                 {v.status === 'aberta' && (v.pagamento === 'credito' || v.pagamento === 'debito') && <button className="btn sm" onClick={() => go('maquininha', v.id)}>Cobrar</button>}
-                {v.status === 'aberta' && !(v.pagamento === 'credito' || v.pagamento === 'debito') && <button className="btn sm" onClick={() => acoes.pagarEEmitir(v.id, true)}>Receber e emitir</button>}
+                {v.status === 'aberta' && !(v.pagamento === 'credito' || v.pagamento === 'debito') && <><button className="btn sm" onClick={() => setPix(v.id)}>Pix QR</button> <button className="btn sm" onClick={() => acoes.pagarEEmitir(v.id, true)}>Receber e emitir</button></>}
                 {v.status === 'paga' && !v.notaIds.length && <button className="btn sm pri" onClick={() => acoes.emitirNotas(v.id)}>Emitir notas</button>}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      {vendaPix && <PixModal venda={vendaPix} fechar={() => setPix(undefined)} />}
     </div>
   )
 }

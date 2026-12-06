@@ -3,6 +3,7 @@ import { acoes, useEstado } from './store'
 import type { Papel } from './types'
 import { Notas, Painel, Pdv, Vendas, type Go } from './views1'
 import { Assistente } from './views3'
+import { Documentos } from './views4'
 import { Catalogo, Clientes, Config, Contadora, Eventos, Maquininha } from './views2'
 
 const MENU: { id: string; nome: string; icone: string; papeis: Papel[] }[] = [
@@ -14,6 +15,7 @@ const MENU: { id: string; nome: string; icone: string; papeis: Papel[] }[] = [
   { id: 'catalogo', nome: 'Produtos e serviços', icone: '🎆', papeis: ['admin'] },
   { id: 'clientes', nome: 'Clientes', icone: '👥', papeis: ['admin', 'operador'] },
   { id: 'eventos', nome: 'Shows e eventos', icone: '🚀', papeis: ['admin', 'operador'] },
+  { id: 'documentos', nome: 'Licenças e documentos', icone: '📁', papeis: ['admin'] },
   { id: 'assistente', nome: 'Pergunte ao Clarão', icone: '✨', papeis: ['admin'] },
   { id: 'contadora', nome: 'Contabilidade', icone: '🧮', papeis: ['admin', 'contadora'] },
   { id: 'config', nome: 'Configurações', icone: '⚙️', papeis: ['admin'] },
@@ -21,7 +23,7 @@ const MENU: { id: string; nome: string; icone: string; papeis: Papel[] }[] = [
 
 const TITULOS: Record<string, string> = {
   painel: 'Painel', pdv: 'Nova venda', vendas: 'Vendas', maquininha: 'Maquininha', notas: 'Notas fiscais',
-  catalogo: 'Produtos e serviços', clientes: 'Clientes', eventos: 'Shows e eventos', assistente: 'Pergunte ao Clarão', contadora: 'Contabilidade', config: 'Configurações',
+  catalogo: 'Produtos e serviços', clientes: 'Clientes', eventos: 'Shows e eventos', documentos: 'Licenças e documentos', assistente: 'Pergunte ao Clarão', contadora: 'Contabilidade', config: 'Configurações',
 }
 
 export default function App() {
@@ -48,12 +50,13 @@ export default function App() {
         </div>
         {atual === 'painel' && <Painel go={go} />}
         {atual === 'pdv' && <Pdv key={arg} go={go} pre={arg} />}
-        {atual === 'vendas' && <Vendas go={go} />}
+        {atual === 'vendas' && <Vendas key={arg} go={go} pre={arg} />}
         {atual === 'maquininha' && <Maquininha key={arg} go={go} pre={arg} />}
         {atual === 'notas' && <Notas />}
         {atual === 'catalogo' && <Catalogo />}
         {atual === 'clientes' && <Clientes go={go} />}
         {atual === 'eventos' && <Eventos go={go} />}
+        {atual === 'documentos' && <Documentos />}
         {atual === 'assistente' && <Assistente />}
         {atual === 'contadora' && <Contadora />}
         {atual === 'config' && <Config />}

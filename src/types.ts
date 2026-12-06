@@ -116,7 +116,15 @@ export interface Config {
   proximaNota: number
 }
 
+export interface Documento {
+  id: string
+  nome: string
+  orgao: string
+  validade: string
+}
+
 export interface Estado {
+  documentos: Documento[]
   config: Config
   itens: Item[]
   clientes: Cliente[]
