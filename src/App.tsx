@@ -1,0 +1,60 @@
+import { useState } from 'react'
+import { acoes, useEstado } from './store'
+import type { Papel } from './types'
+import { Notas, Painel, Pdv, Vendas, type Go } from './views1'
+import { Catalogo, Clientes, Config, Contadora, Eventos, Maquininha } from './views2'
+
+const MENU: { id: string; nome: string; icone: string; papeis: Papel[] }[] = [
+  { id: 'painel', nome: 'Painel', icone: '📊', papeis: ['admin', 'contadora', 'operador'] },
+  { id: 'pdv', nome: 'Nova venda', icone: '🛒', papeis: ['admin', 'operador'] },
+  { id: 'vendas', nome: 'Vendas', icone: '📋', papeis: ['admin', 'operador'] },
+  { id: 'maquininha', nome: 'Maquininha', icone: '💳', papeis: ['admin', 'operador'] },
+  { id: 'notas', nome: 'Notas fiscais', icone: '🧾', papeis: ['admin', 'contadora', 'operador'] },
+  { id: 'catalogo', nome: 'Produtos e serviços', icone: '🎆', papeis: ['admin'] },
+  { id: 'clientes', nome: 'Clientes', icone: '👥', papeis: ['admin', 'operador'] },
+  { id: 'eventos', nome: 'Shows e eventos', icone: '🚀', papeis: ['admin', 'operador'] },
+  { id: 'contadora', nome: 'Contabilidade', icone: '🧮', papeis: ['admin', 'contadora'] },
+  { id: 'config', nome: 'Configurações', icone: '⚙️', papeis: ['admin'] },
+]
+
+const TITULOS: Record<string, string> = {
+  painel: 'Painel', pdv: 'Nova venda', vendas: 'Vendas', maquininha: 'Maquininha', notas: 'Notas fiscais',
+  catalogo: 'Produtos e serviços', clientes: 'Clientes', eventos: 'Shows e eventos', contadora: 'Contabilidade', config: 'Configurações',
+}
+
+export default function App() {
+  const e = useEstado()
+  const [tela, setTela] = useState('painel')
+  const [arg, setArg] = useState<string | undefined>()
+  const go: Go = (v, a) => { setTela(v); setArg(a) }
+  const permitido = MENU.filter((m) => m.papeis.includes(e.papel))
+  const atual = permitido.find((m) => m.id === tela) ? tela : 'painel'
+  return (
+    <div className="app">
+      <aside className="side">
+        <div className="logo"><i />Clarão</div>
+        <nav className="nav">
+          {permitido.map((m) => <button key={m.id} className={atual === m.id ? 'on' : ''} onClick={() => go(m.id)}>{m.icone} {m.nome}</button>)}
+        </nav>
+      </aside>
+      <main className="main">
+        <div className="top">
+          <div><h1>{TITULOS[atual]}</h1><div className="sub">{e.config.empresa} · {e.config.modo === 'oficial' ? 'calculadora oficial da Receita' : 'modo demonstração'}</div></div>
+          <div className="who" title="Ver o sistema como…">
+            {(['admin', 'operador', 'contadora'] as Papel[]).map((p) => <button key={p} className={e.papel === p ? 'on' : ''} onClick={() => { acoes.papel(p); setTela('painel') }}>{p === 'admin' ? 'Dono' : p === 'operador' ? 'Balcão' : 'Contadora'}</button>)}
+          </div>
+        </div>
+        {atual === 'painel' && <Painel go={go} />}
+        {atual === 'pdv' && <Pdv key={arg} go={go} pre={arg} />}
+        {atual === 'vendas' && <Vendas go={go} />}
+        {atual === 'maquininha' && <Maquininha key={arg} go={go} pre={arg} />}
+        {atual === 'notas' && <Notas />}
+        {atual === 'catalogo' && <Catalogo />}
+        {atual === 'clientes' && <Clientes go={go} />}
+        {atual === 'eventos' && <Eventos go={go} />}
+        {atual === 'contadora' && <Contadora />}
+        {atual === 'config' && <Config />}
+      </main>
+    </div>
+  )
+}
