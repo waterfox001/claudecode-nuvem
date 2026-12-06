@@ -46,7 +46,7 @@ export function PixModal({ venda, fechar }: { venda: Venda; fechar: () => void }
     await acoes.pagamentoMaquina(valor, 'pix', 1, 'Pix', venda.id)
   }
   return (
-    <div className="modal" onClick={fechar}>
+    <div className="modal" role="dialog" aria-modal="true" onClick={fechar}>
       <div onClick={(x) => x.stopPropagation()} style={{ maxWidth: 420, textAlign: 'center' }}>
         <h2>Pix — venda #{venda.numero}</h2>
         <div style={{ fontSize: 28, fontWeight: 800 }}>{money(valor)}</div>
@@ -83,7 +83,7 @@ export function ImportarCsv({ fechar }: { fechar: () => void }) {
     a.click()
   }
   return (
-    <div className="modal" onClick={fechar}>
+    <div className="modal" role="dialog" aria-modal="true" onClick={fechar}>
       <div onClick={(x) => x.stopPropagation()}>
         <h2>Importar produtos e serviços (planilha CSV)</h2>
         <p className="mut" style={{ fontSize: 13 }}>No Excel: salvar como “CSV (separado por ponto e vírgula)”. Colunas: nome; tipo (produto/serviço); categoria; código NCM/NBS; preço; custo; estoque; mínimo; lote; validade.</p>

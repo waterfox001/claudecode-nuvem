@@ -5,6 +5,7 @@ import type { Papel } from './types'
 import { Notas, Painel, Pdv, Vendas, type Go } from './views1'
 import { Assistente } from './views3'
 import { Documentos } from './views4'
+import { Tour, useRotulosAutomaticos } from './views7'
 import { Conciliacao } from './views5'
 import { RelatorioMensal } from './views6'
 import { Catalogo, Clientes, Config, Contadora, Eventos, Maquininha } from './views2'
@@ -35,23 +36,37 @@ export default function App() {
   const e = useEstado()
   const [tela, setTela] = useState('painel')
   const [arg, setArg] = useState<string | undefined>()
+  const [tour, setTour] = useState(false)
+  useRotulosAutomaticos()
+  useEffect(() => { if (!e.config.tourVisto && e.papel === 'admin') setTour(true) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const k = (ev: KeyboardEvent) => { if (ev.key === 'Escape') document.querySelector<HTMLElement>('.modal')?.click() }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [])
   const go: Go = (v, a) => { setTela(v); setArg(a) }
   useEffect(() => { document.documentElement.style.setProperty('--brand', e.config.cor) }, [e.config.cor])
   const permitido = MENU.filter((m) => m.papeis.includes(e.papel) && (m.id !== 'eventos' || segmentoPorId(e.config.segmento).eventos))
   const atual = permitido.find((m) => m.id === tela) ? tela : 'painel'
   return (
+    <>
+    <a className="skip" href="#conteudo">Ir para o conteúdo</a>
+    <div className="banner-sim" role="note">⚠ SISTEMA DE DEMONSTRAÇÃO — tudo é simulado e sem valor fiscal. Não use para emitir notas de verdade.</div>
     <div className="app">
       <aside className="side">
         <div className="logo"><i />Clarão</div>
-        <nav className="nav">
-          {permitido.map((m) => <button key={m.id} className={atual === m.id ? 'on' : ''} onClick={() => go(m.id)}>{m.icone} {m.nome}</button>)}
+        <nav className="nav" aria-label="Menu principal">
+          {permitido.map((m) => <button key={m.id} className={atual === m.id ? 'on' : ''} aria-current={atual === m.id ? 'page' : undefined} onClick={() => go(m.id)}>{m.icone} {m.nome}</button>)}
         </nav>
       </aside>
-      <main className="main">
+      <main className="main" id="conteudo">
         <div className="top">
           <div><h1>{TITULOS[atual]}</h1><div className="sub">{e.config.empresa} · {e.config.modo === 'oficial' ? 'calculadora oficial da Receita' : 'modo demonstração'}</div></div>
-          <div className="who" title="Ver o sistema como…">
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }} className="noprint">
+          {e.papel === 'admin' && <button className="btn" onClick={() => setTour(true)} aria-label="Abrir o tour guiado">❓ Tour</button>}
+          <div className="who" title="Ver o sistema como…" role="group" aria-label="Ver o sistema como">
             {(['admin', 'operador', 'contadora'] as Papel[]).map((p) => <button key={p} className={e.papel === p ? 'on' : ''} onClick={() => { acoes.papel(p); setTela('painel') }}>{p === 'admin' ? 'Dono' : p === 'operador' ? 'Balcão' : 'Contadora'}</button>)}
+          </div>
           </div>
         </div>
         {atual === 'painel' && <Painel go={go} />}
@@ -70,5 +85,7 @@ export default function App() {
         {atual === 'config' && <Config />}
       </main>
     </div>
+    {tour && <Tour go={go} fechar={() => setTour(false)} />}
+    </>
   )
 }

@@ -261,7 +261,7 @@ export function Notas() {
         </table>
       </div>
       {nota && (
-        <div className="modal" onClick={() => setSel(null)}>
+        <div className="modal" role="dialog" aria-modal="true" onClick={() => setSel(null)}>
           <div onClick={(x) => x.stopPropagation()}>
             <div className="row noprint" style={{ marginBottom: 12 }}>
               <div className="who" style={{ flex: 'none' }}>

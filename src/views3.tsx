@@ -71,7 +71,7 @@ export function Orcamento({ ev, fechar }: { ev: Evento; fechar: () => void }) {
   const cli = L.cliente(ev.clienteId)
   const s = e.itens.find((i) => i.tipo === 'servico' && i.preco === ev.valor)
   return (
-    <div className="modal" onClick={fechar}>
+    <div className="modal" role="dialog" aria-modal="true" onClick={fechar}>
       <div onClick={(x) => x.stopPropagation()}>
         <div className="noprint" style={{ textAlign: 'right', marginBottom: 8 }}><button className="btn" onClick={() => window.print()}>🖨 Imprimir / salvar PDF</button> <button className="btn" onClick={fechar}>Fechar</button></div>
         <div className="danfe">

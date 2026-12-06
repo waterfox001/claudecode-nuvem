@@ -117,7 +117,7 @@ export function Catalogo() {
       )}
       {imp && <ImportarCsv fechar={() => setImp(false)} />}
       {ed && (
-        <div className="modal" onClick={() => setEd(null)}>
+        <div className="modal" role="dialog" aria-modal="true" onClick={() => setEd(null)}>
           <div onClick={(x) => x.stopPropagation()}>
             <h2>{ed.nome || 'Novo item'}</h2>
             <div className="row"><div><label>Nome</label><input value={ed.nome} onChange={(x) => set('nome', x.target.value)} /></div><div><label>Tipo</label><select value={ed.tipo} onChange={(x) => set('tipo', x.target.value)}><option value="produto">Produto</option><option value="servico">Serviço</option></select></div></div>
