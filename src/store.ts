@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { BaixaLote, Cliente, Config, Estado, Item, LinhaVenda, Lote, Nota, Pagamento, Papel, PagamentoMaquina, Venda } from './types'
 import { calcular, type LinhaCalc } from './tax'
+import { segmentoPorId, type Segmento } from './segmentos'
 
 const KEY = 'clarao-v7'
 const KEY_ANTIGA = 'clarao-v6'
@@ -58,35 +59,24 @@ const config: Config = {
   proximaNota: 1,
 }
 
-const itensBase: Item[] = [
-  { id: 'p1', nome: 'Kit Réveillon 49 tiros', tipo: 'produto', categoria: 'Baterias', codigo: '36041000', cst: '000', cClassTrib: '000001', preco: 189.9, unidade: 'UN', estoque: 64, minimo: 20, lote: 'L2611-A', validade: '2028-06-30', classe: 'Classe C' },
-  { id: 'p2', nome: 'Bateria 100 tiros colorida', tipo: 'produto', categoria: 'Baterias', codigo: '36041000', cst: '000', cClassTrib: '000001', preco: 329.0, unidade: 'UN', estoque: 18, minimo: 20, lote: 'L2610-C', validade: '2028-03-15', classe: 'Classe C' },
-  { id: 'p3', nome: 'Caixa Foguetes de Vara (12 un.)', tipo: 'produto', categoria: 'Foguetes', codigo: '36041000', cst: '000', cClassTrib: '000001', preco: 74.5, unidade: 'CX', estoque: 120, minimo: 40, lote: 'L2609-F', validade: '2027-12-01', classe: 'Classe B' },
-  { id: 'p4', nome: 'Vulcão Fontaine 30s', tipo: 'produto', categoria: 'Fontes', codigo: '36041000', cst: '000', cClassTrib: '000001', preco: 39.9, unidade: 'UN', estoque: 210, minimo: 60, lote: 'L2611-V', validade: '2028-08-20', classe: 'Classe A' },
-  { id: 'p5', nome: 'Estrelinha mágica (cx 10)', tipo: 'produto', categoria: 'Infantil', codigo: '36041000', cst: '000', cClassTrib: '000001', preco: 12.5, unidade: 'CX', estoque: 14, minimo: 30, lote: 'L2608-E', validade: '2026-12-20', classe: 'Classe A' },
-  { id: 'p6', nome: 'Morteiro 3" profissional', tipo: 'produto', categoria: 'Profissional', codigo: '36041000', cst: '000', cClassTrib: '000001', preco: 58.0, unidade: 'UN', estoque: 340, minimo: 100, lote: 'L2607-M', validade: '2029-02-10', classe: 'Classe D' },
-  { id: 'p7', nome: 'Cascata de faíscas frias (indoor)', tipo: 'produto', categoria: 'Fontes', codigo: '36041000', cst: '000', cClassTrib: '000001', preco: 96.0, unidade: 'UN', estoque: 47, minimo: 15, lote: 'L2611-Q', validade: '2028-11-05', classe: 'Classe A' },
-  { id: 's1', nome: 'Show pirotécnico — até 5 min', tipo: 'servico', categoria: 'Shows', codigo: '125029000', cst: '000', cClassTrib: '000001', preco: 4800, unidade: 'UN', estoque: 0, minimo: 0 },
-  { id: 's2', nome: 'Show pirotécnico — até 15 min', tipo: 'servico', categoria: 'Shows', codigo: '125029000', cst: '000', cClassTrib: '000001', preco: 11900, unidade: 'UN', estoque: 0, minimo: 0 },
-  { id: 's3', nome: 'Consultoria e projeto de segurança do evento', tipo: 'servico', categoria: 'Consultoria', codigo: '114109000', cst: '000', cClassTrib: '000001', preco: 1500, unidade: 'UN', estoque: 0, minimo: 0 },
-]
-
 const mesesDepois = (iso: string, m: number) => {
   const d = new Date(iso + 'T12:00:00')
   d.setMonth(d.getMonth() + m)
   return d.toISOString().slice(0, 10)
 }
-const itens: Item[] = itensBase.map((i) => {
-  const base: Item = { ...i, custo: Math.round(i.preco * (i.tipo === 'produto' ? 0.52 : 0.58) * 100) / 100 }
-  if (i.tipo !== 'produto' || !i.lote || !i.validade) return base
-  // metade do saldo no lote mais antigo, metade num lote mais novo: mostra a baixa pelo vencimento mais próximo
-  const a = Math.floor(i.estoque / 2)
-  return comLotes(base, [
-    { codigo: i.lote, validade: i.validade, qtd: a },
-    { codigo: i.lote.replace(/-.*/, '') + '-B', validade: mesesDepois(i.validade, 6), qtd: i.estoque - a },
-  ])
-})
 
+/** Monta o catálogo de um segmento: custo estimado e, para itens com validade, dois lotes (o mais antigo sai primeiro). */
+function construirItens(seg: Segmento): Item[] {
+  return seg.itens.map((i) => {
+    const base: Item = { ...i, custo: Math.round(i.preco * (i.tipo === 'produto' ? 0.52 : 0.58) * 100) / 100 }
+    if (i.tipo !== 'produto' || !i.lote || !i.validade) return base
+    const a = Math.floor(i.estoque / 2)
+    return comLotes(base, [
+      { codigo: i.lote, validade: i.validade, qtd: a },
+      { codigo: i.lote.replace(/-.*/, '') + '-B', validade: mesesDepois(i.validade, 2), qtd: i.estoque - a },
+    ])
+  })
+}
 const clientes: Cliente[] = [
   { id: 'c0', nome: 'Consumidor final', doc: '', cidade: 'Natal', uf: 'RN', municipio: 2408102 },
   { id: 'c1', nome: 'Prefeitura de Extremoz', doc: '08.123.456/0001-10', cidade: 'Extremoz', uf: 'RN', municipio: 2403251 },
@@ -115,13 +105,17 @@ function xmlNota(n: Nota, cfg: Config, cliente?: Cliente): string {
 </${n.tipo === 'NFS-e' ? 'NFSe' : 'NFe'}>`
 }
 
-function gerarSeed(): Estado {
+function gerarSeed(segId = 'fogos', cfgBase?: Config): Estado {
+  const seg = segmentoPorId(segId)
+  const itens = construirItens(seg)
+  const prods = itens.filter((i) => i.tipo === 'produto')
+  const servs = itens.filter((i) => i.tipo === 'servico')
   const r = rng(42)
   const hoje = new Date()
   const vendas: Venda[] = []
   const notas: Nota[] = []
   const maquina: PagamentoMaquina[] = []
-  const cfg = { ...config }
+  const cfg: Config = { ...(cfgBase ?? config), empresa: seg.empresa, cor: seg.cor, segmento: seg.id, proximaNota: 1, tourVisto: cfgBase?.tourVisto }
   let n = 1
   let nv = 1
   for (let d = 34; d >= 1; d--) {
@@ -135,11 +129,11 @@ function gerarSeed(): Estado {
       const linhas: LinhaVenda[] = []
       const nProd = 1 + Math.floor(r() * 3)
       for (let j = 0; j < nProd; j++) {
-        const it = itens[Math.floor(r() * 7)]
+        const it = prods[Math.floor(r() * prods.length)]
         if (!linhas.find((l) => l.itemId === it.id)) linhas.push({ itemId: it.id, qtd: 1 + Math.floor(r() * 5), preco: it.preco })
       }
       if (temServ) {
-        const s = itens[7 + Math.floor(r() * 3)]
+        const s = servs[Math.floor(r() * servs.length)]
         linhas.push({ itemId: s.id, qtd: 1, preco: s.preco })
       }
       const pg: Pagamento = (['pix', 'credito', 'debito', 'dinheiro'] as Pagamento[])[Math.floor(r() * 4)]
@@ -214,7 +208,7 @@ function gerarSeed(): Estado {
     const itensCheck = ['Contrato assinado e sinal recebido', 'Autorização do Corpo de Bombeiros (laudo do local)', 'Anuência da prefeitura / alvará do evento', 'ART do responsável técnico (blaster)', 'Comunicação ao órgão de controle de produtos controlados', 'Seguro de responsabilidade civil', 'Perímetro de segurança demarcado', 'Equipe e transporte confirmados']
     return { id: `e${nome}`, nome, clienteId: cliente, data: d.toISOString(), cidade: cid, valor, checklist: itensCheck.map((texto, i) => ({ texto, ok: i < ok })) }
   }
-  const eventos = [
+  const eventos = !seg.eventos ? [] : [
     ev('Réveillon da Orla', 'Natal', 24, 11900, 'c1', 3),
     ev('Casamento Albuquerque', 'Parnamirim', 9, 4800, 'c4', 6),
     ev('Aniversário do Hotel Costa Dourada', 'Tibau do Sul', 41, 11900, 'c3', 1),
@@ -231,7 +225,7 @@ function gerarSeed(): Estado {
     { id: 'd4', nome: 'Certificado digital A1 (emissão de notas)', orgao: 'Autoridade certificadora (exemplo)', validade: dd(75) },
     { id: 'd5', nome: 'Seguro de responsabilidade civil', orgao: 'Seguradora (exemplo)', validade: dd(210) },
   ]
-  return { documentos, config: cfg, itens, clientes, vendas, notas, maquina, eventos, papel: 'admin', seq: 1000, tratados: {} }
+  return { documentos: seg.id === 'fogos' ? documentos : documentos.filter((d) => ['d3', 'd4', 'd5'].includes(d.id)), config: cfg, itens, clientes, vendas, notas, maquina, eventos, papel: 'admin', seq: 1000, tratados: {} }
 }
 
 let estado: Estado = carregar()
@@ -311,6 +305,12 @@ export const totalVenda = (v: Venda) => v.linhas.reduce((s, l) => s + l.qtd * l.
 export const acoes = {
   reset() {
     estado = gerarSeed()
+    salvar()
+  },
+  /** Troca o modelo de segmento: catálogo, nome e cor mudam; os dados de demonstração são refeitos. Mantém o modo da calculadora. */
+  aplicarSegmento(id: string) {
+    const papel = estado.papel
+    estado = { ...gerarSeed(id, estado.config), papel }
     salvar()
   },
   papel(p: Papel) {

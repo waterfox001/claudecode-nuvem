@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { acoes, useEstado } from './store'
+import { segmentoPorId } from './segmentos'
 import type { Papel } from './types'
 import { Notas, Painel, Pdv, Vendas, type Go } from './views1'
 import { Assistente } from './views3'
@@ -15,7 +16,7 @@ const MENU: { id: string; nome: string; icone: string; papeis: Papel[] }[] = [
   { id: 'maquininha', nome: 'Maquininha', icone: '💳', papeis: ['admin', 'operador'] },
   { id: 'conciliacao', nome: 'Conciliação', icone: '🔗', papeis: ['admin', 'contadora'] },
   { id: 'notas', nome: 'Notas fiscais', icone: '🧾', papeis: ['admin', 'contadora', 'operador'] },
-  { id: 'catalogo', nome: 'Produtos e serviços', icone: '🎆', papeis: ['admin'] },
+  { id: 'catalogo', nome: 'Produtos e serviços', icone: '📦', papeis: ['admin'] },
   { id: 'clientes', nome: 'Clientes', icone: '👥', papeis: ['admin', 'operador'] },
   { id: 'eventos', nome: 'Shows e eventos', icone: '🚀', papeis: ['admin', 'operador'] },
   { id: 'documentos', nome: 'Licenças e documentos', icone: '📁', papeis: ['admin'] },
@@ -36,7 +37,7 @@ export default function App() {
   const [arg, setArg] = useState<string | undefined>()
   const go: Go = (v, a) => { setTela(v); setArg(a) }
   useEffect(() => { document.documentElement.style.setProperty('--brand', e.config.cor) }, [e.config.cor])
-  const permitido = MENU.filter((m) => m.papeis.includes(e.papel))
+  const permitido = MENU.filter((m) => m.papeis.includes(e.papel) && (m.id !== 'eventos' || segmentoPorId(e.config.segmento).eventos))
   const atual = permitido.find((m) => m.id === tela) ? tela : 'painel'
   return (
     <div className="app">

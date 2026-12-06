@@ -48,7 +48,7 @@ export function Painel({ go }: { go: Go }) {
         <div className="card kpi"><div className="l">Notas autorizadas</div><div className="v">{notas30.length}</div><div className="d">{e.notas.filter((n) => n.status === 'cancelada').length} canceladas no total</div></div>
         <div className="card kpi"><div className="l">CBS + IBS estimados</div><div className="v">{money(imp)}</div><div className="d">calculados nas notas</div></div>
         <div className="card kpi"><div className="l">Lucro bruto estimado</div><div className="v">{money(fat - custo)}</div><div className="d">margem {fat ? Math.round(((fat - custo) / fat) * 100) : 0}%</div></div>
-        <div className="card kpi"><div className="l">Mix produtos × serviços</div><div className="v">{fat ? Math.round((prod / fat) * 100) : 0}% / {fat ? 100 - Math.round((prod / fat) * 100) : 0}%</div><div className="d">receita de fogos / shows</div></div>
+        <div className="card kpi"><div className="l">Mix produtos × serviços</div><div className="v">{fat ? Math.round((prod / fat) * 100) : 0}% / {fat ? 100 - Math.round((prod / fat) * 100) : 0}%</div><div className="d">receita de produtos / serviços</div></div>
       </div>
       <div className="grid g2" style={{ marginTop: 14 }}>
         <div className="card">
@@ -64,7 +64,7 @@ export function Painel({ go }: { go: Go }) {
           {semNota.length > 0 && <div className="alert bad">🧾 {semNota.length} venda(s) paga(s) sem nota. <button className="btn sm" onClick={() => go('vendas')}>Resolver</button></div>}
           {semConc.length > 0 && <div className="alert warn">🔗 {semConc.length} divergência(s) entre maquininha e vendas. <button className="btn sm" onClick={() => go('conciliacao')}>Conciliar</button></div>}
           {baixo.map((i) => <div key={i.id} className="alert warn">📦 Estoque baixo: <b>{i.nome}</b> ({i.estoque} un., mínimo {i.minimo})</div>)}
-          {vencendo.map(({ i, l }) => <div key={i.id + l.codigo} className="alert bad">⏳ Lote <b>{l.codigo}</b> de {i.nome} ({l.qtd} un.) {diasAte(l.validade) < 0 ? `venceu há ${-diasAte(l.validade)} dias` : `vence em ${diasAte(l.validade)} dias`} — será o primeiro a sair nas vendas</div>)}
+          {vencendo.map(({ i, l }) => <div key={i.id + l.codigo} className="alert bad">⏳ Lote <b>{l.codigo}</b> de {i.nome} ({l.qtd} un.) {diasAte(l.validade) < 0 ? `venceu há ${-diasAte(l.validade)} dias` : `vence em ${diasAte(l.validade)} dias`}{i.lote === l.codigo && ' — sai primeiro nas vendas'}</div>)}
           {docsVenc.map((d) => <div key={d.id} className="alert bad">📁 <b>{d.nome}</b> vence em {diasAte(d.validade)} dias. <button className="btn sm" onClick={() => go('documentos')}>Ver</button></div>)}
           {eventosPend.map((ev) => <div key={ev.id} className="alert warn">🎆 <b>{ev.nome}</b> em {diasAte(ev.data)} dias — {ev.checklist.filter((c) => !c.ok).length} pendência(s) de segurança. <button className="btn sm" onClick={() => go('eventos')}>Ver</button></div>)}
           {!abertas.length && !semNota.length && !baixo.length && !vencendo.length && !eventosPend.length && !docsVenc.length && <div className="alert ok">Tudo em dia.</div>}

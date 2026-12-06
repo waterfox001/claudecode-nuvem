@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { acoes, dataBR, horaBR, lookup, money, totalVenda, useEstado } from './store'
 import { testarCalculadora } from './tax'
+import { SEGMENTOS } from './segmentos'
 import { pgNome, type Go } from './views1'
 import { Orcamento } from './views3'
 import { ImportarCsv } from './views4'
@@ -90,7 +91,7 @@ export function Catalogo() {
             {e.itens.map((i) => (
               <tr key={i.id}>
                 <td><b>{i.nome}</b><div className="mut" style={{ fontSize: 12 }}>{i.categoria}{i.classe && ` · ${i.classe}`}</div></td>
-                <td><span className="tag">{i.tipo}</span></td><td>{i.codigo}</td>
+                <td><span className="tag">{i.tipo}</span></td><td>{/^0+$/.test(i.codigo) ? <span className="tag warn" title="Marcador: o contador define o código oficial">a definir</span> : i.codigo}</td>
                 <td style={{ fontSize: 12.5 }}>{i.lotes?.filter((l) => l.qtd > 0).sort((a, b) => a.validade.localeCompare(b.validade)).map((l, k) => <div key={l.codigo}>{k === 0 && <span className="tag warn" title="Sai primeiro nas vendas">1º</span>} {l.codigo} · {dataBR(l.validade)} · {l.qtd} un.</div>) ?? '—'}{i.tipo === 'produto' && <button className="btn sm" style={{ marginTop: 4 }} onClick={() => setLote({ item: i, codigo: '', validade: '', qtd: 0 })}>+ Receber lote</button>}</td>
                 <td style={{ minWidth: 120 }}>{i.tipo === 'produto' ? <><span className={i.estoque < i.minimo ? 'tag warn' : ''}>{i.estoque}</span><div className="progress"><i style={{ width: `${Math.min(100, (i.estoque / Math.max(1, i.minimo * 3)) * 100)}%` }} /></div></> : '—'}</td>
                 <td className="r">{i.custo ? money(i.custo) : '—'}</td><td className="r">{money(i.preco)}</td><td className="r">{i.custo ? <span className={`tag ${(1 - i.custo / i.preco) < 0.35 ? 'warn' : 'ok'}`}>{Math.round((1 - i.custo / i.preco) * 100)}%</span> : '—'}</td>
@@ -255,6 +256,20 @@ export function Config() {
         <div className="row" style={{ marginTop: 8 }}><div><label>Ano do fato gerador</label><input type="number" value={c.ano} onChange={(x) => acoes.config({ ano: +x.target.value })} /></div><div><label>CBS %</label><input type="number" step="0.1" value={c.aliqCBS} onChange={(x) => acoes.config({ aliqCBS: +x.target.value })} /></div><div><label>IBS %</label><input type="number" step="0.1" value={c.aliqIBS} onChange={(x) => acoes.config({ aliqIBS: +x.target.value })} /></div></div>
         <div className="row" style={{ marginTop: 8 }}><div><label>ISS % (informativo)</label><input type="number" value={c.aliqISS} onChange={(x) => acoes.config({ aliqISS: +x.target.value })} /></div><div><label>ICMS % (informativo)</label><input type="number" value={c.aliqICMS} onChange={(x) => acoes.config({ aliqICMS: +x.target.value })} /></div></div>
         <div className="alert info" style={{ marginTop: 12, fontSize: 12.5 }}>A calculadora oficial é um programa (Java 25) que roda no seu computador ou servidor, em <code>http://localhost:8080/api</code>. No modo oficial o sistema envia a venda para ela e usa o resultado; se ela estiver desligada, volta sozinho para a demonstração. Para anos a partir de 2027, as alíquotas acima são enviadas à API.</div>
+      </div>
+      <div className="card" style={{ gridColumn: '1 / -1' }}>
+        <h2>Modelo de segmento</h2>
+        <div className="mut" style={{ fontSize: 13, marginBottom: 10 }}>Escolha o tipo de negócio para começar com um catálogo e cores prontos. Atenção: troca os dados de demonstração (o modo da calculadora é mantido).</div>
+        <div className="grid g4">
+          {SEGMENTOS.map((sg) => (
+            <button key={sg.id} className="btn" style={{ textAlign: 'left', padding: 14, borderColor: c.segmento === sg.id || (!c.segmento && sg.id === 'fogos') ? sg.cor : undefined, borderWidth: 2 }} aria-pressed={c.segmento === sg.id}
+              onClick={() => { if (confirm(`Trocar para “${sg.nome}”? Os dados de demonstração serão refeitos.`)) acoes.aplicarSegmento(sg.id) }}>
+              <div style={{ fontSize: 26 }}>{sg.emoji}</div><b>{sg.nome}</b><div className="mut" style={{ fontSize: 12, marginTop: 4 }}>{sg.descricao}</div>
+              <div style={{ marginTop: 8, width: 36, height: 8, borderRadius: 4, background: sg.cor }} />
+            </button>
+          ))}
+        </div>
+        <div className="alert warn" style={{ marginTop: 10, fontSize: 12.5 }}>Nos modelos novos os códigos NCM/NBS aparecem como 00000000: são marcadores, não códigos oficiais. O contador define o código de cada produto antes de qualquer uso real.</div>
       </div>
       <div className="card">
         <h2>Empresa e automação</h2>
