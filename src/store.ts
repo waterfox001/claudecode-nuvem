@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { Cliente, Config, Estado, Item, LinhaVenda, Nota, Pagamento, Papel, PagamentoMaquina, Venda } from './types'
 import { calcular, type LinhaCalc } from './tax'
 
-const KEY = 'clarao-v5'
+const KEY = 'clarao-v6'
 
 export const money = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 export const dataBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR')
@@ -18,6 +18,7 @@ function rng(seed: number) {
 
 const config: Config = {
   empresa: 'Fênix Pirotecnia (demonstração)',
+  cor: '#ff7a1a',
   cnpj: '12.345.678/0001-90',
   uf: 'RN',
   municipio: 2408102,

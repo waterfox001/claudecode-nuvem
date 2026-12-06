@@ -244,6 +244,7 @@ export function Config() {
       <div className="card">
         <h2>Empresa e automação</h2>
         <label>Empresa</label><input value={c.empresa} onChange={(x) => acoes.config({ empresa: x.target.value })} />
+        <label style={{ marginTop: 8 }}>Cor da marca (cada empresa cliente pode ter a sua)</label><input type="color" value={c.cor} onChange={(x) => acoes.config({ cor: x.target.value })} style={{ height: 40, padding: 2 }} />
         <div className="row" style={{ marginTop: 8 }}><div><label>CNPJ</label><input value={c.cnpj} onChange={(x) => acoes.config({ cnpj: x.target.value })} /></div><div><label>Cidade</label><input value={c.cidade} onChange={(x) => acoes.config({ cidade: x.target.value })} /></div></div>
         <label className="check" style={{ marginTop: 10 }}><input type="checkbox" checked={c.autoEmitir} onChange={(x) => acoes.config({ autoEmitir: x.target.checked })} />Emitir a nota automaticamente quando a maquininha aprovar o pagamento</label>
         <div className="alert warn" style={{ marginTop: 10, fontSize: 12.5 }}>Protótipo: as notas são simuladas. Para valer de verdade é preciso certificado digital, ambiente de homologação e um emissor autorizado (próprio ou serviço de emissão por API).</div>

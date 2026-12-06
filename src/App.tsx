@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { acoes, useEstado } from './store'
 import type { Papel } from './types'
 import { Notas, Painel, Pdv, Vendas, type Go } from './views1'
@@ -31,6 +31,7 @@ export default function App() {
   const [tela, setTela] = useState('painel')
   const [arg, setArg] = useState<string | undefined>()
   const go: Go = (v, a) => { setTela(v); setArg(a) }
+  useEffect(() => { document.documentElement.style.setProperty('--brand', e.config.cor) }, [e.config.cor])
   const permitido = MENU.filter((m) => m.papeis.includes(e.papel))
   const atual = permitido.find((m) => m.id === tela) ? tela : 'painel'
   return (

@@ -1,32 +1,13 @@
-# React + TypeScript + Vite
+# Clarão — protótipo
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Sistema de vendas e notas fiscais (produtos e serviços), com maquininha/Pix simulados,
+tela da contadora e a Calculadora de Tributos da Receita Federal.
 
-Currently, two official plugins are available:
+- Rodar: `npm install` e `npm run dev` (http://127.0.0.1:5199 com `--port 5199`)
+- Publicado (demonstração): https://clarao-demo.rg-freitas001.workers.dev
+- Calculadora oficial (opcional, local): clonar github.com/ReceitaFederal/calculadora-rtc-regime-regular e
+  subir em Docker com Maven + Java 25 na porta 8099; o proxy do Vite já aponta para ela.
+  Depois, em Configurações, trocar o modo para "Calculadora oficial".
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Tudo é simulado: sem valor fiscal. NCM/NBS e alíquotas de exemplo — validar com contador.
+Dados ficam só no navegador (localStorage).

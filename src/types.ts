@@ -100,6 +100,7 @@ export type Papel = 'admin' | 'contadora' | 'operador'
 
 export interface Config {
   empresa: string
+  cor: string
   cnpj: string
   uf: string
   municipio: number
