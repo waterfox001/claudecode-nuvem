@@ -97,4 +97,17 @@ pre { background: #0b0c10; border: 1px solid var(--line); border-radius: 10px; p
   .main { padding: 14px; }
   .g2 { grid-template-columns: 1fr; }
 }
-@media print { .side, .top .who, .noprint { display: none !important; } .app { display: block; } body { background: #fff; } }
+.printonly { display: none; }
+@media print {
+  :root { --bg: #fff; --panel: #fff; --panel2: #f2f2f2; --line: #bbb; --txt: #111; --mut: #444; --brand: #c44a00; }
+  :root, body { background: #fff; color: #111; }
+  .side, .top .who, .noprint, .banner-sim, .tour { display: none !important; }
+  .printonly { display: block; margin-bottom: 12px; }
+  .app { display: block; }
+  .main { padding: 0; max-width: none; }
+  .card { border-color: #bbb; break-inside: avoid; }
+  .tag, .alert { background: #fff !important; color: #111 !important; border: 1px solid #999; }
+  td, th { border-color: #ccc; }
+  tr:hover td { background: none; }
+  pre { color: #111; background: #fff; }
+}

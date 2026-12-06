@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { acoes, dataBR, horaBR, lookup, money, totalVenda, useEstado } from './store'
+import { acoes, dataBR, divergencias, horaBR, lookup, money, totalVenda, useEstado } from './store'
 import { calcular } from './tax'
 import { PixModal } from './views4'
 import type { LinhaVenda, Nota, Pagamento, Tributos } from './types'
@@ -31,7 +31,7 @@ export function Painel({ go }: { go: Go }) {
   const vencendo = e.itens.flatMap((i) => (i.lotes ?? []).filter((l) => l.qtd > 0 && diasAte(l.validade) < 120).map((l) => ({ i, l })))
   const semNota = e.vendas.filter((v) => v.status === 'paga' && !v.notaIds.length)
   const abertas = e.vendas.filter((v) => v.status === 'aberta')
-  const semConc = e.maquina.filter((m) => !m.conciliado)
+  const semConc = divergencias(e).filter((d) => !(e.tratados ?? {})[d.chave])
   const eventosPend = e.eventos.filter((ev) => diasAte(ev.data) <= 45 && ev.checklist.some((c) => !c.ok))
   const custo = m30.reduce((s, x) => s + x.linhas.reduce((a, l) => a + l.qtd * (L.item(l.itemId)?.custo ?? 0), 0), 0)
   const docsVenc = e.documentos.filter((d) => diasAte(d.validade) < 60)
@@ -62,7 +62,7 @@ export function Painel({ go }: { go: Go }) {
           <h2>Atenção hoje</h2>
           {abertas.length > 0 && <div className="alert info">💳 {abertas.length} venda(s) aguardando pagamento. <button className="btn sm" onClick={() => go('maquininha')}>Abrir maquininha</button></div>}
           {semNota.length > 0 && <div className="alert bad">🧾 {semNota.length} venda(s) paga(s) sem nota. <button className="btn sm" onClick={() => go('vendas')}>Resolver</button></div>}
-          {semConc.length > 0 && <div className="alert warn">🔗 {semConc.length} pagamento(s) da maquininha sem venda ligada. <button className="btn sm" onClick={() => go('maquininha')}>Conciliar</button></div>}
+          {semConc.length > 0 && <div className="alert warn">🔗 {semConc.length} divergência(s) entre maquininha e vendas. <button className="btn sm" onClick={() => go('conciliacao')}>Conciliar</button></div>}
           {baixo.map((i) => <div key={i.id} className="alert warn">📦 Estoque baixo: <b>{i.nome}</b> ({i.estoque} un., mínimo {i.minimo})</div>)}
           {vencendo.map(({ i, l }) => <div key={i.id + l.codigo} className="alert bad">⏳ Lote <b>{l.codigo}</b> de {i.nome} ({l.qtd} un.) {diasAte(l.validade) < 0 ? `venceu há ${-diasAte(l.validade)} dias` : `vence em ${diasAte(l.validade)} dias`} — será o primeiro a sair nas vendas</div>)}
           {docsVenc.map((d) => <div key={d.id} className="alert bad">📁 <b>{d.nome}</b> vence em {diasAte(d.validade)} dias. <button className="btn sm" onClick={() => go('documentos')}>Ver</button></div>)}

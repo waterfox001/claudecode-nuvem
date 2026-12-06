@@ -462,3 +462,43 @@ export function lookup(e: Estado) {
     venda: (id: string) => e.vendas.find((v) => v.id === id),
   }
 }
+
+export type TipoDiv = 'sem-venda' | 'sem-registro' | 'valor' | 'duplicado'
+export interface Divergencia {
+  chave: string
+  tipo: TipoDiv
+  dia: string // AAAA-MM-DD (data local)
+  texto: string
+  vendaId?: string
+  pagId?: string
+  diferenca?: number
+}
+
+export const diaLocal = (iso: string) => {
+  const d = new Date(iso)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+const ehCartao = (v: Venda) => v.pagamento === 'credito' || v.pagamento === 'debito'
+
+/** Compara o que a maquininha avisou com as vendas no cartão e lista o que não bate. */
+export function divergencias(e: Estado): Divergencia[] {
+  const out: Divergencia[] = []
+  for (const m of e.maquina) {
+    const v = m.vendaId ? e.vendas.find((x) => x.id === m.vendaId) : undefined
+    const dia = diaLocal(m.hora)
+    if (!v) {
+      out.push({ chave: `sem-venda:${m.id}`, tipo: 'sem-venda', dia, pagId: m.id, texto: `Pagamento de ${money(m.valor)} (NSU ${m.nsu}, ${m.bandeira}) sem venda ligada.` })
+    } else if (Math.abs(totalVenda(v) - m.valor) > 0.009) {
+      const dif = Math.round((m.valor - totalVenda(v)) * 100) / 100
+      out.push({ chave: `valor:${m.id}`, tipo: 'valor', dia, pagId: m.id, vendaId: v.id, diferenca: dif, texto: `Venda #${v.numero} é de ${money(totalVenda(v))}, mas a maquininha registrou ${money(m.valor)} (NSU ${m.nsu}).` })
+    }
+  }
+  for (const v of e.vendas) {
+    if (!ehCartao(v) || v.status !== 'paga') continue
+    const ps = e.maquina.filter((m) => m.vendaId === v.id)
+    if (!ps.length) out.push({ chave: `sem-registro:${v.id}`, tipo: 'sem-registro', dia: diaLocal(v.data), vendaId: v.id, texto: `Venda #${v.numero} (${money(totalVenda(v))}) paga no cartão, mas a maquininha não avisou nenhum pagamento.` })
+    if (ps.length > 1) out.push({ chave: `duplicado:${v.id}`, tipo: 'duplicado', dia: diaLocal(ps[1].hora), vendaId: v.id, texto: `Venda #${v.numero} tem ${ps.length} pagamentos da maquininha (possível cobrança em duplicidade).` })
+  }
+  return out.sort((a, b) => b.dia.localeCompare(a.dia))
+}

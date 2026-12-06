@@ -4,6 +4,7 @@ import type { Papel } from './types'
 import { Notas, Painel, Pdv, Vendas, type Go } from './views1'
 import { Assistente } from './views3'
 import { Documentos } from './views4'
+import { Conciliacao } from './views5'
 import { Catalogo, Clientes, Config, Contadora, Eventos, Maquininha } from './views2'
 
 const MENU: { id: string; nome: string; icone: string; papeis: Papel[] }[] = [
@@ -11,6 +12,7 @@ const MENU: { id: string; nome: string; icone: string; papeis: Papel[] }[] = [
   { id: 'pdv', nome: 'Nova venda', icone: '🛒', papeis: ['admin', 'operador'] },
   { id: 'vendas', nome: 'Vendas', icone: '📋', papeis: ['admin', 'operador'] },
   { id: 'maquininha', nome: 'Maquininha', icone: '💳', papeis: ['admin', 'operador'] },
+  { id: 'conciliacao', nome: 'Conciliação', icone: '🔗', papeis: ['admin', 'contadora'] },
   { id: 'notas', nome: 'Notas fiscais', icone: '🧾', papeis: ['admin', 'contadora', 'operador'] },
   { id: 'catalogo', nome: 'Produtos e serviços', icone: '🎆', papeis: ['admin'] },
   { id: 'clientes', nome: 'Clientes', icone: '👥', papeis: ['admin', 'operador'] },
@@ -22,7 +24,7 @@ const MENU: { id: string; nome: string; icone: string; papeis: Papel[] }[] = [
 ]
 
 const TITULOS: Record<string, string> = {
-  painel: 'Painel', pdv: 'Nova venda', vendas: 'Vendas', maquininha: 'Maquininha', notas: 'Notas fiscais',
+  painel: 'Painel', pdv: 'Nova venda', vendas: 'Vendas', maquininha: 'Maquininha', conciliacao: 'Conciliação da maquininha', notas: 'Notas fiscais',
   catalogo: 'Produtos e serviços', clientes: 'Clientes', eventos: 'Shows e eventos', documentos: 'Licenças e documentos', assistente: 'Pergunte ao Clarão', contadora: 'Contabilidade', config: 'Configurações',
 }
 
@@ -53,6 +55,7 @@ export default function App() {
         {atual === 'pdv' && <Pdv key={arg} go={go} pre={arg} />}
         {atual === 'vendas' && <Vendas key={arg} go={go} pre={arg} />}
         {atual === 'maquininha' && <Maquininha key={arg} go={go} pre={arg} />}
+        {atual === 'conciliacao' && <Conciliacao />}
         {atual === 'notas' && <Notas />}
         {atual === 'catalogo' && <Catalogo />}
         {atual === 'clientes' && <Clientes go={go} />}
