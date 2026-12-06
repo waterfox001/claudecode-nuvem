@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { Cliente, Config, Estado, Item, LinhaVenda, Nota, Pagamento, Papel, PagamentoMaquina, Venda } from './types'
 import { calcular, type LinhaCalc } from './tax'
 
-const KEY = 'clarao-v2'
+const KEY = 'clarao-v3'
 
 export const money = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 export const dataBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR')
@@ -42,9 +42,9 @@ const itens: Item[] = [
   { id: 'p5', nome: 'Estrelinha mágica (cx 10)', tipo: 'produto', categoria: 'Infantil', codigo: '36041000', cst: '000', cClassTrib: '000001', preco: 12.5, unidade: 'CX', estoque: 14, minimo: 30, lote: 'L2608-E', validade: '2026-12-20', classe: 'Classe A' },
   { id: 'p6', nome: 'Morteiro 3" profissional', tipo: 'produto', categoria: 'Profissional', codigo: '36041000', cst: '000', cClassTrib: '000001', preco: 58.0, unidade: 'UN', estoque: 340, minimo: 100, lote: 'L2607-M', validade: '2029-02-10', classe: 'Classe D' },
   { id: 'p7', nome: 'Cascata de faíscas frias (indoor)', tipo: 'produto', categoria: 'Fontes', codigo: '36041000', cst: '000', cClassTrib: '000001', preco: 96.0, unidade: 'UN', estoque: 47, minimo: 15, lote: 'L2611-Q', validade: '2028-11-05', classe: 'Classe A' },
-  { id: 's1', nome: 'Show pirotécnico — até 5 min', tipo: 'servico', categoria: 'Shows', codigo: '115032000', cst: '000', cClassTrib: '000001', preco: 4800, unidade: 'UN', estoque: 0, minimo: 0 },
-  { id: 's2', nome: 'Show pirotécnico — até 15 min', tipo: 'servico', categoria: 'Shows', codigo: '115032000', cst: '000', cClassTrib: '000001', preco: 11900, unidade: 'UN', estoque: 0, minimo: 0 },
-  { id: 's3', nome: 'Consultoria e projeto de segurança do evento', tipo: 'servico', categoria: 'Consultoria', codigo: '115032000', cst: '000', cClassTrib: '000001', preco: 1500, unidade: 'UN', estoque: 0, minimo: 0 },
+  { id: 's1', nome: 'Show pirotécnico — até 5 min', tipo: 'servico', categoria: 'Shows', codigo: '125029000', cst: '000', cClassTrib: '000001', preco: 4800, unidade: 'UN', estoque: 0, minimo: 0 },
+  { id: 's2', nome: 'Show pirotécnico — até 15 min', tipo: 'servico', categoria: 'Shows', codigo: '125029000', cst: '000', cClassTrib: '000001', preco: 11900, unidade: 'UN', estoque: 0, minimo: 0 },
+  { id: 's3', nome: 'Consultoria e projeto de segurança do evento', tipo: 'servico', categoria: 'Consultoria', codigo: '114109000', cst: '000', cClassTrib: '000001', preco: 1500, unidade: 'UN', estoque: 0, minimo: 0 },
 ]
 
 const clientes: Cliente[] = [
