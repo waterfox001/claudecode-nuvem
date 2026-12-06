@@ -190,6 +190,23 @@ function gerarSeed(): Estado {
       vendas.push(venda)
     }
   }
+  // Situações de exemplo para a demonstração (notas canceladas, venda sem nota, divergências de maquininha)
+  const canceladas = [12, 31].map((k) => notas[k]).filter(Boolean)
+  canceladas.forEach((x) => (x.status = 'cancelada'))
+  const pagasRecentes = vendas.filter((v) => v.status === 'paga').slice(-3, -1)
+  for (const v of pagasRecentes) {
+    v.notaIds.forEach((id) => notas.splice(notas.findIndex((x) => x.id === id), 1))
+    v.notaIds = []
+  }
+  const cartoes = maquina.filter((m) => m.vendaId)
+  const ontem = new Date(hoje)
+  ontem.setDate(ontem.getDate() - 1)
+  ontem.setHours(15, 20, 0, 0)
+  const alvoValor = cartoes[cartoes.length - 3]
+  if (alvoValor) alvoValor.valor = Math.round((alvoValor.valor - 10) * 100) / 100 // maquininha cobrou R$ 10 a menos
+  const semRegistro = cartoes[cartoes.length - 5]
+  if (semRegistro) maquina.splice(maquina.indexOf(semRegistro), 1) // venda no cartão sem aviso da maquininha
+  maquina.push({ id: `m${maquina.length + 1}x`, nsu: '482910', hora: ontem.toISOString(), bandeira: 'Elo', tipo: 'credito', parcelas: 2, valor: 87.4, conciliado: false }) // pagamento sem venda
   cfg.proximaNota = n
   const ev = (nome: string, cid: string, dias: number, valor: number, cliente: string, ok: number): Estado['eventos'][number] => {
     const d = new Date(hoje)
@@ -214,7 +231,7 @@ function gerarSeed(): Estado {
     { id: 'd4', nome: 'Certificado digital A1 (emissão de notas)', orgao: 'Autoridade certificadora (exemplo)', validade: dd(75) },
     { id: 'd5', nome: 'Seguro de responsabilidade civil', orgao: 'Seguradora (exemplo)', validade: dd(210) },
   ]
-  return { documentos, config: cfg, itens, clientes, vendas, notas, maquina, eventos, papel: 'admin', seq: 1000 }
+  return { documentos, config: cfg, itens, clientes, vendas, notas, maquina, eventos, papel: 'admin', seq: 1000, tratados: {} }
 }
 
 let estado: Estado = carregar()
@@ -262,6 +279,31 @@ export function useEstado(): Estado {
 const set = (parcial: Partial<Estado>) => {
   estado = { ...estado, ...parcial }
   salvar()
+}
+
+async function montarNota(v: Venda, tipo: 'produto' | 'servico', numero: number, substituiId?: string): Promise<Nota | null> {
+  const cli = estado.clientes.find((c) => c.id === v.clienteId)
+  const ls = v.linhas.filter((l) => estado.itens.find((i) => i.id === l.itemId)?.tipo === tipo)
+  if (!ls.length) return null
+  const calc: LinhaCalc[] = ls.map((l) => ({ item: estado.itens.find((i) => i.id === l.itemId)!, linha: l }))
+  const trib = await calcular(calc, estado.config, cli)
+  const nota: Nota = {
+    id: `n${numero}-${estado.seq}${substituiId ? 'r' : ''}`,
+    numero,
+    serie: 1,
+    tipo: tipo === 'servico' ? 'NFS-e' : (cli?.doc.length ?? 0) > 14 ? 'NF-e' : 'NFC-e',
+    vendaId: v.id,
+    data: new Date().toISOString(),
+    valor: ls.reduce((s, l) => s + l.qtd * l.preco, 0),
+    tributos: trib,
+    status: 'autorizada',
+    chave: chave(numero, estado.config.cnpj),
+    protocolo: `1240${String(numero).padStart(11, '0')}`,
+    substituiId,
+    xml: '',
+  }
+  nota.xml = xmlNota(nota, estado.config, cli)
+  return nota
 }
 
 export const totalVenda = (v: Venda) => v.linhas.reduce((s, l) => s + l.qtd * l.preco, 0)
@@ -333,38 +375,59 @@ export const acoes = {
   async emitirNotas(vendaId: string) {
     const v = estado.vendas.find((x) => x.id === vendaId)
     if (!v || v.notaIds.length) return
-    const cli = estado.clientes.find((c) => c.id === v.clienteId)
     const novas: Nota[] = []
-    let prox = estado.config.proximaNota
     for (const tipo of ['produto', 'servico'] as const) {
-      const ls = v.linhas.filter((l) => estado.itens.find((i) => i.id === l.itemId)!.tipo === tipo)
-      if (!ls.length) continue
-      const calc: LinhaCalc[] = ls.map((l) => ({ item: estado.itens.find((i) => i.id === l.itemId)!, linha: l }))
-      const trib = await calcular(calc, estado.config, cli)
-      const valor = ls.reduce((s, l) => s + l.qtd * l.preco, 0)
-      const nota: Nota = {
-        id: `n${prox}-${estado.seq}`,
-        numero: prox,
-        serie: 1,
-        tipo: tipo === 'servico' ? 'NFS-e' : (cli?.doc.length ?? 0) > 14 ? 'NF-e' : 'NFC-e',
-        vendaId,
-        data: new Date().toISOString(),
-        valor,
-        tributos: trib,
-        status: 'autorizada',
-        chave: chave(prox, estado.config.cnpj),
-        protocolo: `1240${String(prox).padStart(11, '0')}`,
-        xml: '',
-      }
-      nota.xml = xmlNota(nota, estado.config, cli)
-      novas.push(nota)
-      prox++
+      const n = await montarNota(v, tipo, estado.config.proximaNota + novas.length)
+      if (n) novas.push(n)
     }
     set({
       notas: [...estado.notas, ...novas],
       vendas: estado.vendas.map((x) => (x.id === vendaId ? { ...x, notaIds: novas.map((n) => n.id) } : x)),
-      config: { ...estado.config, proximaNota: prox },
+      config: { ...estado.config, proximaNota: estado.config.proximaNota + novas.length },
     })
+  },
+  /** Emissão em lote: gera as notas de todas as vendas pagas que ainda não têm nota. */
+  async emitirPendentes(): Promise<number> {
+    const alvo = estado.vendas.filter((v) => v.status === 'paga' && !v.notaIds.length)
+    for (const v of alvo) await acoes.emitirNotas(v.id)
+    return alvo.length
+  },
+  /** Reemissão: cria uma nota nova (novo número) no lugar de uma cancelada, com os mesmos itens. */
+  async reemitirNota(notaId: string): Promise<boolean> {
+    const antiga = estado.notas.find((n) => n.id === notaId)
+    if (!antiga || antiga.status !== 'cancelada' || estado.notas.some((n) => n.substituiId === notaId)) return false
+    const v = estado.vendas.find((x) => x.id === antiga.vendaId)
+    if (!v) return false
+    const nova = await montarNota(v, antiga.tipo === 'NFS-e' ? 'servico' : 'produto', estado.config.proximaNota, notaId)
+    if (!nova) return false
+    set({
+      notas: [...estado.notas, nova],
+      vendas: estado.vendas.map((x) => (x.id === v.id ? { ...x, notaIds: [...x.notaIds, nova.id] } : x)),
+      config: { ...estado.config, proximaNota: estado.config.proximaNota + 1 },
+    })
+    return true
+  },
+  /** Reemite todas as notas canceladas que ainda não foram substituídas. */
+  async reemitirCanceladas(): Promise<number> {
+    const alvo = estado.notas.filter((n) => n.status === 'cancelada' && !estado.notas.some((x) => x.substituiId === n.id))
+    let k = 0
+    for (const n of alvo) if (await acoes.reemitirNota(n.id)) k++
+    return k
+  },
+  /** Marca uma divergência da conciliação como resolvida, com uma observação. */
+  tratarDivergencia(chave: string, obs: string) {
+    set({ tratados: { ...(estado.tratados ?? {}), [chave]: obs || 'Conferido' } })
+  },
+  /** Liga um pagamento da maquininha a uma venda existente. */
+  ligarPagamento(pagId: string, vendaId: string) {
+    set({ maquina: estado.maquina.map((m) => (m.id === pagId ? { ...m, vendaId, conciliado: true } : m)) })
+  },
+  /** Cria o registro de maquininha que faltava para uma venda no cartão (com o valor da venda). */
+  registrarPagamentoManual(vendaId: string) {
+    const v = estado.vendas.find((x) => x.id === vendaId)
+    if (!v) return
+    const pg: PagamentoMaquina = { id: `m${estado.seq}`, nsu: 'MANUAL', hora: v.data, bandeira: 'não informada', tipo: v.pagamento === 'debito' ? 'debito' : 'credito', parcelas: 1, valor: totalVenda(v), vendaId, conciliado: true }
+    set({ maquina: [...estado.maquina, pg], seq: estado.seq + 1 })
   },
   cancelarNota(id: string) {
     set({ notas: estado.notas.map((n) => (n.id === id ? { ...n, status: 'cancelada' } : n)) })

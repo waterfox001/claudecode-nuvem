@@ -152,4 +152,5 @@ export interface Estado {
   eventos: Evento[]
   papel: Papel
   seq: number
+  tratados?: Record<string, string> // divergências da conciliação já resolvidas: chave → observação
 }

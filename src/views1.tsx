@@ -191,7 +191,12 @@ export function Vendas({ go, pre }: { go: Go; pre?: string }) {
   const L = lookup(e)
   const [pix, setPix] = useState<string | undefined>(pre)
   const vendaPix = e.vendas.find((v) => v.id === pix)
+  const pend = e.vendas.filter((v) => v.status === 'paga' && !v.notaIds.length)
+  const [msg, setMsg] = useState('')
   return (
+    <>
+    {pend.length > 0 && <div className="alert bad" role="status">🧾 {pend.length} venda(s) paga(s) sem nota fiscal. <button className="btn sm pri" onClick={async () => { const k = await acoes.emitirPendentes(); setMsg(`${k} venda(s) com notas emitidas (simuladas).`) }}>Emitir todas de uma vez</button></div>}
+    {msg && <div className="alert ok" role="status">{msg}</div>}
     <div className="card">
       <table>
         <thead><tr><th>Nº</th><th>Data</th><th>Cliente</th><th>Pagamento</th><th>Status</th><th>Notas</th><th className="r">Total</th><th /></tr></thead>
@@ -213,6 +218,7 @@ export function Vendas({ go, pre }: { go: Go; pre?: string }) {
       </table>
       {vendaPix && <PixModal venda={vendaPix} fechar={() => setPix(undefined)} />}
     </div>
+    </>
   )
 }
 
@@ -224,6 +230,9 @@ export function Notas() {
   const [aba, setAba] = useState<'doc' | 'xml' | 'calc'>('doc')
   const lista = [...e.notas].reverse().filter((n) => f === 'todas' || n.tipo === f)
   const nota = sel ? e.notas.find((n) => n.id === sel.id) ?? sel : null
+  const [msg, setMsg] = useState('')
+  const substituta = (n: Nota) => e.notas.find((x) => x.substituiId === n.id)
+  const reemitiveis = e.notas.filter((n) => n.status === 'cancelada' && !substituta(n)).length
   const venda = nota ? L.venda(nota.vendaId) : undefined
   const cli = venda ? L.cliente(venda.clienteId) : undefined
   return (
@@ -231,6 +240,8 @@ export function Notas() {
       <div className="who" style={{ marginBottom: 12, width: 'fit-content' }}>
         {['todas', 'NF-e', 'NFC-e', 'NFS-e'].map((t) => <button key={t} className={f === t ? 'on' : ''} onClick={() => setF(t)}>{t}</button>)}
       </div>
+      {reemitiveis > 0 && <div className="alert warn" role="status">♻ {reemitiveis} nota(s) cancelada(s) ainda sem substituta. <button className="btn sm pri" onClick={async () => { const k = await acoes.reemitirCanceladas(); setMsg(`${k} nota(s) reemitida(s) com número novo (simuladas).`) }}>Reemitir todas</button></div>}
+      {msg && <div className="alert ok" role="status">{msg}</div>}
       <div className="card">
         <table>
           <thead><tr><th>Tipo</th><th>Nº</th><th>Data</th><th>Cliente</th><th>Status</th><th className="r">Valor</th><th className="r">CBS+IBS</th><th /></tr></thead>
@@ -240,7 +251,7 @@ export function Notas() {
               return (
                 <tr key={n.id}>
                   <td><span className="tag blue">{n.tipo}</span></td><td>{n.numero}</td><td>{dataBR(n.data)}</td><td>{c?.nome}</td>
-                  <td><span className={`tag ${n.status === 'autorizada' ? 'ok' : 'bad'}`}>{n.status}</span></td>
+                  <td><span className={`tag ${n.status === 'autorizada' ? 'ok' : 'bad'}`}>{n.status}</span>{n.substituiId && <div className="mut" style={{ fontSize: 11 }}>reemissão da nº {e.notas.find((x) => x.id === n.substituiId)?.numero}</div>}{substituta(n) && <div className="mut" style={{ fontSize: 11 }}>substituída pela nº {substituta(n)!.numero}</div>}</td>
                   <td className="r">{money(n.valor)}</td><td className="r">{money(n.tributos.vCBS + n.tributos.vIBS)}</td>
                   <td className="r"><button className="btn sm" onClick={() => { setSel(n); setAba('doc') }}>Abrir</button></td>
                 </tr>
@@ -261,6 +272,7 @@ export function Notas() {
               <div style={{ textAlign: 'right', flex: 'none' }}>
                 <button className="btn" onClick={() => window.print()}>🖨 Imprimir</button>{' '}
                 {nota.status === 'autorizada' && <button className="btn" onClick={() => acoes.cancelarNota(nota.id)}>Cancelar nota</button>}{' '}
+                {nota.status === 'cancelada' && !substituta(nota) && <button className="btn pri" onClick={async () => { await acoes.reemitirNota(nota.id); setSel(null); setMsg('Nota reemitida com número novo (simulada).') }}>♻ Reemitir</button>}{' '}
                 <button className="btn" onClick={() => setSel(null)}>Fechar</button>
               </div>
             </div>
