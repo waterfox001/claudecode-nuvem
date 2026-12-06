@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#16161a" />
+<title>Questionário — sistema de vendas e notas fiscais</title>
+<style>
+  :root { --bg:#f7f7f8; --panel:#fff; --line:#e6e6ea; --txt:#16161a; --mut:#6b6b76; --brand:#d9480f; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: var(--txt); background: var(--bg); -webkit-font-smoothing: antialiased; line-height: 1.5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; }
+  .eyebrow { font-size: 12px; font-weight: 600; color: var(--brand); text-transform: uppercase; letter-spacing: .8px; }
+  h1 { font-size: 30px; letter-spacing: -.6px; line-height: 1.2; margin: 8px 0 10px; }
+  .lead { color: var(--mut); font-size: 16px; margin: 0 0 8px; }
+  .nota { font-size: 13px; color: var(--mut); }
+  .progresso { position: sticky; top: 0; background: var(--bg); padding: 12px 0; z-index: 5; }
+  .barra { height: 4px; background: #e9e9ee; border-radius: 99px; overflow: hidden; }
+  .barra i { display: block; height: 100%; width: 0; background: var(--txt); transition: width .2s; }
+  .barra-txt { font-size: 12px; color: var(--mut); margin-top: 6px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin-top: 16px; }
+  section h2 { font-size: 17px; margin: 0 0 4px; letter-spacing: -.2px; }
+  section > p { margin: 0 0 8px; font-size: 13.5px; color: var(--mut); }
+  .q { margin-top: 18px; }
+  .q > label, .q > .t { display: block; font-size: 14.5px; font-weight: 550; margin-bottom: 8px; }
+  .q small { display: block; color: var(--mut); font-weight: 400; font-size: 12.5px; margin-top: 2px; }
+  input[type=text], input[type=number], textarea, select { width: 100%; font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 16px; }
+  textarea { min-height: 84px; resize: vertical; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: #a6a6b0; box-shadow: 0 0 0 3px rgba(22,22,26,.08); }
+  .ops { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ops label { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font-size: 14px; cursor: pointer; background: #fff; min-height: 44px; }
+  .ops input { accent-color: var(--txt); width: 16px; height: 16px; margin: 0; }
+  .ops label:has(input:checked) { border-color: var(--txt); background: #f3f3f5; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  button { font: inherit; font-size: 15px; font-weight: 500; border-radius: 9px; padding: 12px 18px; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--txt); min-height: 46px; }
+  button.pri { background: var(--txt); color: #fff; border-color: var(--txt); }
+  :focus-visible { outline: 2px solid var(--txt); outline-offset: 2px; }
+  .ok { margin-top: 12px; font-size: 14px; color: #1a7f4b; min-height: 20px; }
+  footer { margin-top: 28px; font-size: 12px; color: var(--mut); }
+  @media print { .progresso, .acoes, .ok { display: none; } body, :root { background: #fff; } section { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Questionário</div>
+  <h1>Vamos entender o seu negócio</h1>
+  <p class="lead">Estas perguntas servem para montarmos um sistema de vendas e notas fiscais do jeito que a sua empresa trabalha. Leva uns 10 minutos.</p>
+  <p class="nota">Nenhuma pergunta é obrigatória. Se não souber, deixe em branco ou marque “não sei”. As respostas ficam só no seu aparelho até você tocar em “Enviar”.</p>
+
+  <div class="progresso"><div class="barra"><i id="barra"></i></div><div class="barra-txt" id="barraTxt">0 de 0 respondidas</div></div>
+
+  <form id="f" autocomplete="off">
+    <section>
+      <h2>1. Sobre a empresa</h2>
+      <div class="q"><label for="empresa">Nome da empresa</label><input type="text" id="empresa" name="Nome da empresa" /></div>
+      <div class="q"><label for="resp">Seu nome e função</label><input type="text" id="resp" name="Quem respondeu" placeholder="Ex.: dono, gerente" /></div>
+      <div class="q"><label for="cidade">Cidade e estado</label><input type="text" id="cidade" name="Cidade/UF" /></div>
+      <div class="q"><label for="lojas">Quantas lojas, pontos de venda ou depósitos?</label><input type="number" min="0" id="lojas" name="Lojas/depósitos" /></div>
+      <div class="q"><span class="t">Quem vai usar o sistema?</span>
+        <div class="ops" data-name="Quem usa"><label><input type="checkbox" value="Dono" />Dono</label><label><input type="checkbox" value="Gerente" />Gerente</label><label><input type="checkbox" value="Vendedores de balcão" />Vendedores de balcão</label><label><input type="checkbox" value="Financeiro" />Financeiro</label><label><input type="checkbox" value="Contador(a)" />Contador(a)</label><label><input type="checkbox" value="Equipe de shows" />Equipe de shows</label></div></div>
+      <div class="q"><label for="pessoas">Quantas pessoas usariam ao mesmo tempo, em dia de movimento?</label><input type="number" min="0" id="pessoas" name="Usuários simultâneos" /></div>
+      <div class="q"><span class="t">Regime de impostos da empresa</span>
+        <div class="ops" data-name="Regime tributário" data-radio><label><input type="radio" name="r1" value="MEI" />MEI</label><label><input type="radio" name="r1" value="Simples Nacional" />Simples Nacional</label><label><input type="radio" name="r1" value="Lucro Presumido" />Lucro Presumido</label><label><input type="radio" name="r1" value="Lucro Real" />Lucro Real</label><label><input type="radio" name="r1" value="Não sei" />Não sei</label></div></div>
+      <div class="q"><span class="t">A contabilidade é feita por</span>
+        <div class="ops" data-name="Contabilidade" data-radio><label><input type="radio" name="r2" value="Escritório de contabilidade" />Escritório de contabilidade</label><label><input type="radio" name="r2" value="Contador(a) da própria empresa" />Contador(a) da própria empresa</label><label><input type="radio" name="r2" value="Ninguém / eu mesmo" />Ninguém / eu mesmo</label></div></div>
+    </section>
+
+    <section>
+      <h2>2. Como você vende</h2>
+      <div class="q"><span class="t">O que a empresa vende?</span>
+        <div class="ops" data-name="O que vende"><label><input type="checkbox" value="Fogos no varejo" />Fogos no varejo</label><label><input type="checkbox" value="Fogos no atacado / revenda" />Fogos no atacado / revenda</label><label><input type="checkbox" value="Shows pirotécnicos" />Shows pirotécnicos</label><label><input type="checkbox" value="Aluguel / montagem" />Aluguel / montagem</label><label><input type="checkbox" value="Outros produtos" />Outros produtos</label></div></div>
+      <div class="q"><span class="t">Por onde as vendas acontecem?</span>
+        <div class="ops" data-name="Canais de venda"><label><input type="checkbox" value="Balcão da loja" />Balcão da loja</label><label><input type="checkbox" value="WhatsApp / telefone" />WhatsApp / telefone</label><label><input type="checkbox" value="Vendedor externo" />Vendedor externo</label><label><input type="checkbox" value="Loja online" />Loja online</label><label><input type="checkbox" value="Barraca / ponto temporário" />Barraca / ponto temporário</label></div></div>
+      <div class="q"><label for="vdia">Quantas vendas num dia normal? E num dia de pico?</label><input type="text" id="vdia" name="Vendas por dia (normal / pico)" placeholder="Ex.: 20 normal, 300 no fim de ano" /></div>
+      <div class="q"><label for="pico">Quais são as épocas de maior movimento?</label><input type="text" id="pico" name="Épocas de pico" placeholder="Ex.: dezembro, festas juninas, Copa" /></div>
+      <div class="q"><span class="t">Faz orçamento antes de vender ou vende a prazo (fiado, boleto)?</span>
+        <div class="ops" data-name="Orçamento / a prazo"><label><input type="checkbox" value="Faz orçamento" />Faz orçamento</label><label><input type="checkbox" value="Vende a prazo / fiado" />Vende a prazo / fiado</label><label><input type="checkbox" value="Emite boleto" />Emite boleto</label><label><input type="checkbox" value="Pede sinal / entrada" />Pede sinal / entrada</label></div></div>
+      <div class="q"><span class="t">Tem tabela de preço diferente para revendedor ou cliente especial?</span>
+        <div class="ops" data-name="Tabelas de preço" data-radio><label><input type="radio" name="r3" value="Sim" />Sim</label><label><input type="radio" name="r3" value="Não" />Não</label><label><input type="radio" name="r3" value="Dá desconto na hora" />Dá desconto na hora</label></div></div>
+    </section>
+
+    <section>
+      <h2>3. Pagamentos</h2>
+      <div class="q"><span class="t">Formas de pagamento aceitas</span>
+        <div class="ops" data-name="Formas de pagamento"><label><input type="checkbox" value="Dinheiro" />Dinheiro</label><label><input type="checkbox" value="Pix" />Pix</label><label><input type="checkbox" value="Débito" />Débito</label><label><input type="checkbox" value="Crédito" />Crédito</label><label><input type="checkbox" value="Crédito parcelado" />Crédito parcelado</label><label><input type="checkbox" value="Boleto" />Boleto</label><label><input type="checkbox" value="Transferência" />Transferência</label></div></div>
+      <div class="q"><span class="t">Qual maquininha usa hoje?</span>
+        <div class="ops" data-name="Maquininha"><label><input type="checkbox" value="Stone" />Stone</label><label><input type="checkbox" value="Cielo" />Cielo</label><label><input type="checkbox" value="Rede" />Rede</label><label><input type="checkbox" value="Getnet" />Getnet</label><label><input type="checkbox" value="PagBank" />PagBank</label><label><input type="checkbox" value="Mercado Pago" />Mercado Pago</label><label><input type="checkbox" value="InfinitePay" />InfinitePay</label><label><input type="checkbox" value="SumUp" />SumUp</label><label><input type="checkbox" value="Outra" />Outra</label></div></div>
+      <div class="q"><label for="concil">Como confere hoje se o que caiu na conta bate com o que foi vendido?</label><textarea id="concil" name="Conferência de recebimentos"></textarea></div>
+    </section>
+
+    <section>
+      <h2>4. Notas fiscais</h2>
+      <div class="q"><span class="t">Quais notas a empresa emite hoje?</span>
+        <div class="ops" data-name="Notas emitidas"><label><input type="checkbox" value="NF-e (produto, para empresa)" />NF-e (produto, para empresa)</label><label><input type="checkbox" value="NFC-e (cupom ao consumidor)" />NFC-e (cupom ao consumidor)</label><label><input type="checkbox" value="NFS-e (serviço / show)" />NFS-e (serviço / show)</label><label><input type="checkbox" value="Não emite" />Não emite</label><label><input type="checkbox" value="Não sei" />Não sei</label></div></div>
+      <div class="q"><label for="emissor">Usa algum sistema ou site para emitir notas hoje? Qual?</label><input type="text" id="emissor" name="Sistema atual de notas" /></div>
+      <div class="q"><span class="t">Tem certificado digital da empresa?</span>
+        <div class="ops" data-name="Certificado digital" data-radio><label><input type="radio" name="r4" value="Sim, A1 (arquivo)" />Sim, A1 (arquivo)</label><label><input type="radio" name="r4" value="Sim, A3 (cartão/token)" />Sim, A3 (cartão/token)</label><label><input type="radio" name="r4" value="Não tem" />Não tem</label><label><input type="radio" name="r4" value="Não sei" />Não sei</label></div></div>
+      <div class="q"><label for="qnotas">Quantas notas por mês, mais ou menos?</label><input type="text" id="qnotas" name="Notas por mês" /></div>
+      <div class="q"><label for="dornota">O que mais dá trabalho ou erro com as notas hoje?</label><textarea id="dornota" name="Problemas com notas"></textarea></div>
+    </section>
+
+    <section>
+      <h2>5. Estoque</h2>
+      <div class="q"><label for="itens">Quantos produtos diferentes vocês vendem?</label><input type="text" id="itens" name="Quantidade de produtos" placeholder="Ex.: uns 150" /></div>
+      <div class="q"><span class="t">O que precisa controlar no estoque?</span>
+        <div class="ops" data-name="Controle de estoque"><label><input type="checkbox" value="Quantidade" />Quantidade</label><label><input type="checkbox" value="Lote" />Lote</label><label><input type="checkbox" value="Validade" />Validade</label><label><input type="checkbox" value="Classe do produto" />Classe do produto</label><label><input type="checkbox" value="Mais de um depósito" />Mais de um depósito</label><label><input type="checkbox" value="Estoque mínimo / reposição" />Estoque mínimo / reposição</label></div></div>
+      <div class="q"><label for="planilha">Hoje o cadastro de produtos está onde?</label><input type="text" id="planilha" name="Cadastro atual de produtos" placeholder="Ex.: planilha Excel, outro sistema, caderno" /></div>
+      <div class="q"><label for="compra">Como funciona a compra e o recebimento de mercadoria?</label><textarea id="compra" name="Compras e recebimento"></textarea></div>
+    </section>
+
+    <section>
+      <h2>6. Shows e eventos</h2>
+      <p>Responda só se a empresa faz shows ou montagens.</p>
+      <div class="q"><label for="shows">Quantos shows por ano, mais ou menos?</label><input type="text" id="shows" name="Shows por ano" /></div>
+      <div class="q"><span class="t">O que precisa acompanhar em cada show?</span>
+        <div class="ops" data-name="Controle de shows"><label><input type="checkbox" value="Contrato e sinal" />Contrato e sinal</label><label><input type="checkbox" value="Licenças e autorizações" />Licenças e autorizações</label><label><input type="checkbox" value="Responsável técnico" />Responsável técnico</label><label><input type="checkbox" value="Equipe" />Equipe</label><label><input type="checkbox" value="Transporte" />Transporte</label><label><input type="checkbox" value="Material usado" />Material usado</label><label><input type="checkbox" value="Custo e lucro do show" />Custo e lucro do show</label></div></div>
+      <div class="q"><label for="docs">Quais licenças e documentos a empresa precisa manter em dia?</label><textarea id="docs" name="Licenças e documentos"></textarea></div>
+    </section>
+
+    <section>
+      <h2>7. Equipamentos</h2>
+      <div class="q"><span class="t">Onde o sistema seria usado?</span>
+        <div class="ops" data-name="Equipamentos"><label><input type="checkbox" value="Computador" />Computador</label><label><input type="checkbox" value="Celular" />Celular</label><label><input type="checkbox" value="Tablet" />Tablet</label><label><input type="checkbox" value="Impressora térmica (cupom)" />Impressora térmica (cupom)</label><label><input type="checkbox" value="Impressora comum" />Impressora comum</label><label><input type="checkbox" value="Leitor de código de barras" />Leitor de código de barras</label></div></div>
+      <div class="q"><span class="t">A internet na loja é estável?</span>
+        <div class="ops" data-name="Internet" data-radio><label><input type="radio" name="r5" value="Sim" />Sim</label><label><input type="radio" name="r5" value="Às vezes cai" />Às vezes cai</label><label><input type="radio" name="r5" value="Cai bastante" />Cai bastante</label></div></div>
+    </section>
+
+    <section>
+      <h2>8. O que é mais importante</h2>
+      <div class="q"><label for="dores">Quais são os 3 maiores problemas do dia a dia hoje?</label><textarea id="dores" name="Maiores problemas hoje"></textarea></div>
+      <div class="q"><label for="relat">Que números você gostaria de ver todo dia ou todo mês?</label><textarea id="relat" name="Relatórios desejados" placeholder="Ex.: quanto vendi, lucro, o que está acabando"></textarea></div>
+      <div class="q"><label for="naopode">O que não pode faltar de jeito nenhum no sistema?</label><textarea id="naopode" name="Indispensável"></textarea></div>
+      <div class="q"><span class="t">Para quando precisa do sistema funcionando?</span>
+        <div class="ops" data-name="Prazo" data-radio><label><input type="radio" name="r6" value="O quanto antes" />O quanto antes</label><label><input type="radio" name="r6" value="Antes do fim de ano" />Antes do fim de ano</label><label><input type="radio" name="r6" value="Nos próximos 3 meses" />Nos próximos 3 meses</label><label><input type="radio" name="r6" value="Sem pressa" />Sem pressa</label></div></div>
+      <div class="q"><span class="t">Quanto faria sentido investir por mês?</span>
+        <div class="ops" data-name="Investimento mensal" data-radio><label><input type="radio" name="r7" value="Até R$ 150" />Até R$ 150</label><label><input type="radio" name="r7" value="R$ 150 a 300" />R$ 150 a 300</label><label><input type="radio" name="r7" value="R$ 300 a 600" />R$ 300 a 600</label><label><input type="radio" name="r7" value="Acima de R$ 600" />Acima de R$ 600</label><label><input type="radio" name="r7" value="Prefiro conversar" />Prefiro conversar</label></div></div>
+      <div class="q"><label for="obs">Mais alguma coisa que devemos saber?</label><textarea id="obs" name="Observações"></textarea></div>
+    </section>
+
+    <div class="acoes">
+      <button type="button" class="pri" id="zap">Enviar pelo WhatsApp</button>
+      <button type="button" id="copiar">Copiar respostas</button>
+      <button type="button" id="pdf">Salvar em PDF</button>
+    </div>
+    <div class="ok" id="ok" role="status"></div>
+  </form>
+  <footer>As respostas são usadas apenas para planejar o sistema.</footer>
+</div>
+<script>
+  const f = document.getElementById('f')
+  const KEY = 'questionario-sistema'
+  const blocos = () => [...f.querySelectorAll('.q')]
+  function valor(q) {
+    const ops = q.querySelector('.ops')
+    if (ops) return { nome: ops.dataset.name, v: [...ops.querySelectorAll('input:checked')].map((i) => i.value).join(', ') }
+    const c = q.querySelector('input,textarea,select')
+    return { nome: c.name, v: c.value.trim() }
+  }
+  function texto() {
+    const linhas = ['*Questionário — sistema de vendas e notas*', '']
+    f.querySelectorAll('section').forEach((s) => {
+      const r = [...s.querySelectorAll('.q')].map(valor).filter((x) => x.v)
+      if (!r.length) return
+      linhas.push('*' + s.querySelector('h2').textContent + '*')
+      r.forEach((x) => linhas.push(x.nome + ': ' + x.v))
+      linhas.push('')
+    })
+    return linhas.join('\n').trim()
+  }
+  function atualizar() {
+    const qs = blocos(), feitos = qs.filter((q) => valor(q).v).length
+    document.getElementById('barra').style.width = (feitos / qs.length) * 100 + '%'
+    document.getElementById('barraTxt').textContent = feitos + ' de ' + qs.length + ' respondidas'
+    const dados = {}
+    f.querySelectorAll('input,textarea').forEach((i, k) => { dados[k] = i.type === 'checkbox' || i.type === 'radio' ? i.checked : i.value })
+    try { localStorage.setItem(KEY, JSON.stringify(dados)) } catch (e) { /* ignora */ }
+  }
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || '{}')
+    f.querySelectorAll('input,textarea').forEach((i, k) => { if (k in d) { if (i.type === 'checkbox' || i.type === 'radio') i.checked = d[k]; else i.value = d[k] } })
+  } catch (e) { /* ignora */ }
+  f.addEventListener('input', atualizar)
+  f.addEventListener('change', atualizar)
+  atualizar()
+  const aviso = (t) => { document.getElementById('ok').textContent = t }
+  document.getElementById('zap').onclick = () => { window.open('https://wa.me/?text=' + encodeURIComponent(texto()), '_blank') }
+  document.getElementById('copiar').onclick = async () => {
+    try { await navigator.clipboard.writeText(texto()); aviso('Respostas copiadas. Cole na conversa com quem te enviou este questionário.') }
+    catch (e) { aviso('Não foi possível copiar automaticamente. Use “Salvar em PDF”.') }
+  }
+  document.getElementById('pdf').onclick = () => window.print()
+</script>
+</body>
+</html>

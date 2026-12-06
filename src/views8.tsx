@@ -31,7 +31,8 @@ export function Proposta({ go }: { go: Go }) {
         </div>
         <label style={{ marginTop: 8 }}>Observações</label>
         <input value={pr.obs} placeholder="Ex.: inclui treinamento da equipe" onChange={(x) => set({ obs: x.target.value })} />
-        <div style={{ marginTop: 10 }}><button className="btn pri" onClick={() => window.print()}>Imprimir / salvar em PDF</button></div>
+        <div style={{ marginTop: 10 }}><button className="btn pri" onClick={() => window.print()}>Imprimir / salvar em PDF</button>{' '}
+          <a className="btn" href="/formulario.html" target="_blank" rel="noreferrer" style={{ textDecoration: 'none', display: 'inline-block' }}>Abrir questionário para o cliente</a></div>
       </div>
 
       <div className="card hero">
