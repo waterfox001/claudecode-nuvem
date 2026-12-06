@@ -131,6 +131,7 @@ export interface Config {
   aliqICMS: number
   proximaNota: number
   segmento?: string
+  proposta?: { cliente: string; validade: string; implantacao: number; mensalidade: number; obs: string }
   tourVisto?: boolean
 }
 

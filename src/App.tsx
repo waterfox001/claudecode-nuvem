@@ -7,10 +7,12 @@ import { Assistente } from './views3'
 import { Documentos } from './views4'
 import { Tour, useRotulosAutomaticos } from './views7'
 import { Conciliacao } from './views5'
+import { Proposta } from './views8'
 import { RelatorioMensal } from './views6'
 import { Catalogo, Clientes, Config, Contadora, Eventos, Maquininha } from './views2'
 
 const MENU: { id: string; nome: string; icone: string; papeis: Papel[] }[] = [
+  { id: 'proposta', nome: 'Apresentação', icone: '🎤', papeis: ['admin'] },
   { id: 'painel', nome: 'Painel', icone: '📊', papeis: ['admin', 'contadora', 'operador'] },
   { id: 'pdv', nome: 'Nova venda', icone: '🛒', papeis: ['admin', 'operador'] },
   { id: 'vendas', nome: 'Vendas', icone: '📋', papeis: ['admin', 'operador'] },
@@ -28,6 +30,7 @@ const MENU: { id: string; nome: string; icone: string; papeis: Papel[] }[] = [
 ]
 
 const TITULOS: Record<string, string> = {
+  proposta: 'Apresentação do sistema',
   painel: 'Painel', pdv: 'Nova venda', vendas: 'Vendas', maquininha: 'Maquininha', conciliacao: 'Conciliação da maquininha', notas: 'Notas fiscais',
   catalogo: 'Produtos e serviços', clientes: 'Clientes', eventos: 'Shows e eventos', documentos: 'Licenças e documentos', assistente: 'Pergunte ao Clarão', contadora: 'Contabilidade', relatorio: 'Relatório mensal para a contadora', config: 'Configurações',
 }
@@ -69,6 +72,7 @@ export default function App() {
           </div>
           </div>
         </div>
+        {atual === 'proposta' && <Proposta go={go} />}
         {atual === 'painel' && <Painel go={go} />}
         {atual === 'pdv' && <Pdv key={arg} go={go} pre={arg} />}
         {atual === 'vendas' && <Vendas key={arg} go={go} pre={arg} />}
