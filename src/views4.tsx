@@ -71,7 +71,7 @@ export function ImportarCsv({ fechar }: { fechar: () => void }) {
     const novos: Item[] = linhas.slice(1).map((l, i) => {
       const c = l.split(';')
       const tipo = c[1]?.trim().toLowerCase().startsWith('s') ? 'servico' : 'produto'
-      return { id: `imp${Date.now()}${i}`, nome: c[0]?.trim(), tipo, categoria: c[2]?.trim() || 'Importados', codigo: c[3]?.trim() || '36041000', cst: '000', cClassTrib: '000001', preco: num(c[4]), custo: num(c[5]), unidade: 'UN', estoque: num(c[6]), minimo: num(c[7]), lote: c[8]?.trim() || undefined, validade: c[9]?.trim() || undefined } as Item
+      return { id: `imp${Date.now()}${i}`, nome: c[0]?.trim(), tipo, categoria: c[2]?.trim() || 'Importados', codigo: c[3]?.trim() || '36041000', cst: '000', cClassTrib: '000001', preco: num(c[4]), custo: num(c[5]), unidade: 'UN', estoque: num(c[6]), minimo: num(c[7]), lote: c[8]?.trim() || undefined, validade: /^\d{4}-\d{2}-\d{2}$/.test(c[9]?.trim() ?? '') ? c[9].trim() : undefined } as Item
     }).filter((i) => i.nome && i.preco > 0)
     acoes.importarItens(novos)
     setMsg(`${novos.length} item(ns) importado(s).`)

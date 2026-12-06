@@ -77,6 +77,7 @@ export function Catalogo() {
   const e = useEstado()
   const [ed, setEd] = useState<Item | null>(null)
   const [imp, setImp] = useState(false)
+  const [lote, setLote] = useState<{ item: Item; codigo: string; validade: string; qtd: number } | null>(null)
   const set = (k: keyof Item, v: string | number) => ed && setEd({ ...ed, [k]: v })
   return (
     <>
@@ -90,7 +91,7 @@ export function Catalogo() {
               <tr key={i.id}>
                 <td><b>{i.nome}</b><div className="mut" style={{ fontSize: 12 }}>{i.categoria}{i.classe && ` · ${i.classe}`}</div></td>
                 <td><span className="tag">{i.tipo}</span></td><td>{i.codigo}</td>
-                <td>{i.lote ? `${i.lote} · ${i.validade}` : '—'}</td>
+                <td style={{ fontSize: 12.5 }}>{i.lotes?.filter((l) => l.qtd > 0).sort((a, b) => a.validade.localeCompare(b.validade)).map((l, k) => <div key={l.codigo}>{k === 0 && <span className="tag warn" title="Sai primeiro nas vendas">1º</span>} {l.codigo} · {dataBR(l.validade)} · {l.qtd} un.</div>) ?? '—'}{i.tipo === 'produto' && <button className="btn sm" style={{ marginTop: 4 }} onClick={() => setLote({ item: i, codigo: '', validade: '', qtd: 0 })}>+ Receber lote</button>}</td>
                 <td style={{ minWidth: 120 }}>{i.tipo === 'produto' ? <><span className={i.estoque < i.minimo ? 'tag warn' : ''}>{i.estoque}</span><div className="progress"><i style={{ width: `${Math.min(100, (i.estoque / Math.max(1, i.minimo * 3)) * 100)}%` }} /></div></> : '—'}</td>
                 <td className="r">{i.custo ? money(i.custo) : '—'}</td><td className="r">{money(i.preco)}</td><td className="r">{i.custo ? <span className={`tag ${(1 - i.custo / i.preco) < 0.35 ? 'warn' : 'ok'}`}>{Math.round((1 - i.custo / i.preco) * 100)}%</span> : '—'}</td>
                 <td className="r"><button className="btn sm" onClick={() => setEd(i)}>Editar</button></td>
@@ -99,6 +100,20 @@ export function Catalogo() {
           </tbody>
         </table>
       </div>
+      {lote && (
+        <div className="modal" role="dialog" aria-modal="true" aria-label="Receber lote" onClick={() => setLote(null)}>
+          <div onClick={(x) => x.stopPropagation()}>
+            <h2>Receber lote — {lote.item.nome}</h2>
+            <div className="mut" style={{ fontSize: 13, marginBottom: 8 }}>Nas vendas, o sistema tira sempre do lote que vence primeiro. Se o código já existir, a quantidade é somada.</div>
+            <div className="row">
+              <div><label htmlFor="lc">Código do lote</label><input id="lc" value={lote.codigo} onChange={(x) => setLote({ ...lote, codigo: x.target.value })} /></div>
+              <div><label htmlFor="lv">Validade</label><input id="lv" type="date" value={lote.validade} onChange={(x) => setLote({ ...lote, validade: x.target.value })} /></div>
+              <div><label htmlFor="lq">Quantidade</label><input id="lq" type="number" min={1} value={lote.qtd || ''} onChange={(x) => setLote({ ...lote, qtd: +x.target.value })} /></div>
+            </div>
+            <div style={{ marginTop: 14, textAlign: 'right' }}><button className="btn" onClick={() => setLote(null)}>Cancelar</button> <button className="btn pri" disabled={!lote.codigo || !lote.validade || lote.qtd < 1} onClick={() => { acoes.receberLote(lote.item.id, lote.codigo.trim(), lote.validade, lote.qtd); setLote(null) }}>Receber</button></div>
+          </div>
+        </div>
+      )}
       {imp && <ImportarCsv fechar={() => setImp(false)} />}
       {ed && (
         <div className="modal" onClick={() => setEd(null)}>
@@ -106,7 +121,7 @@ export function Catalogo() {
             <h2>{ed.nome || 'Novo item'}</h2>
             <div className="row"><div><label>Nome</label><input value={ed.nome} onChange={(x) => set('nome', x.target.value)} /></div><div><label>Tipo</label><select value={ed.tipo} onChange={(x) => set('tipo', x.target.value)}><option value="produto">Produto</option><option value="servico">Serviço</option></select></div></div>
             <div className="row" style={{ marginTop: 8 }}><div><label>Categoria</label><input value={ed.categoria} onChange={(x) => set('categoria', x.target.value)} /></div><div><label>{ed.tipo === 'produto' ? 'NCM' : 'NBS'}</label><input value={ed.codigo} onChange={(x) => set('codigo', x.target.value)} /></div><div><label>Custo</label><input type="number" value={ed.custo ?? 0} onChange={(x) => set('custo', +x.target.value)} /></div><div><label>Preço</label><input type="number" value={ed.preco} onChange={(x) => set('preco', +x.target.value)} /></div></div>
-            {ed.tipo === 'produto' && <div className="row" style={{ marginTop: 8 }}><div><label>Estoque</label><input type="number" value={ed.estoque} onChange={(x) => set('estoque', +x.target.value)} /></div><div><label>Mínimo</label><input type="number" value={ed.minimo} onChange={(x) => set('minimo', +x.target.value)} /></div><div><label>Lote</label><input value={ed.lote ?? ''} onChange={(x) => set('lote', x.target.value)} /></div><div><label>Validade</label><input type="date" value={ed.validade ?? ''} onChange={(x) => set('validade', x.target.value)} /></div></div>}
+            {ed.tipo === 'produto' && <div className="row" style={{ marginTop: 8 }}><div><label>Estoque</label><input type="number" value={ed.estoque} disabled={!!ed.lotes?.length} title={ed.lotes?.length ? 'O estoque deste item é a soma dos lotes' : ''} onChange={(x) => set('estoque', +x.target.value)} /></div><div><label>Mínimo</label><input type="number" value={ed.minimo} onChange={(x) => set('minimo', +x.target.value)} /></div><div><label>Lote</label><input value={ed.lote ?? ''} onChange={(x) => set('lote', x.target.value)} /></div><div><label>Validade</label><input type="date" value={ed.validade ?? ''} onChange={(x) => set('validade', x.target.value)} /></div></div>}
             <div style={{ marginTop: 14, textAlign: 'right' }}><button className="btn" onClick={() => setEd(null)}>Cancelar</button> <button className="btn pri" disabled={!ed.nome} onClick={() => { acoes.salvarItem(ed); setEd(null) }}>Salvar</button></div>
           </div>
         </div>

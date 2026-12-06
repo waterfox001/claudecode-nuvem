@@ -2,6 +2,12 @@ export type TipoItem = 'produto' | 'servico'
 export type Pagamento = 'pix' | 'credito' | 'debito' | 'dinheiro'
 export type TipoNota = 'NF-e' | 'NFC-e' | 'NFS-e'
 
+export interface Lote {
+  codigo: string
+  validade: string // AAAA-MM-DD
+  qtd: number
+}
+
 export interface Item {
   id: string
   nome: string
@@ -15,8 +21,9 @@ export interface Item {
   unidade: string
   estoque: number
   minimo: number
-  lote?: string
+  lote?: string // resumo: lote de vencimento mais próximo com saldo
   validade?: string
+  lotes?: Lote[]
   classe?: string
 }
 
@@ -29,10 +36,17 @@ export interface Cliente {
   municipio: number
 }
 
+export interface BaixaLote {
+  lote: string
+  validade: string
+  qtd: number
+}
+
 export interface LinhaVenda {
   itemId: string
   qtd: number
   preco: number
+  baixas?: BaixaLote[] // de quais lotes saiu (vencimento mais próximo primeiro)
 }
 
 export interface Venda {
@@ -69,6 +83,7 @@ export interface Nota {
   valor: number
   tributos: Tributos
   status: 'autorizada' | 'cancelada'
+  substituiId?: string // nota cancelada que esta reemissão substitui
   chave: string
   protocolo: string
   xml: string
@@ -115,6 +130,8 @@ export interface Config {
   aliqISS: number
   aliqICMS: number
   proximaNota: number
+  segmento?: string
+  tourVisto?: boolean
 }
 
 export interface Documento {

@@ -1,12 +1,35 @@
 import { useSyncExternalStore } from 'react'
-import type { Cliente, Config, Estado, Item, LinhaVenda, Nota, Pagamento, Papel, PagamentoMaquina, Venda } from './types'
+import type { BaixaLote, Cliente, Config, Estado, Item, LinhaVenda, Lote, Nota, Pagamento, Papel, PagamentoMaquina, Venda } from './types'
 import { calcular, type LinhaCalc } from './tax'
 
-const KEY = 'clarao-v6'
+const KEY = 'clarao-v7'
+const KEY_ANTIGA = 'clarao-v6'
 
 export const money = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-export const dataBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR')
+export const dataBR = (iso: string) => new Date(iso.length === 10 ? iso + 'T12:00:00' : iso).toLocaleDateString('pt-BR')
 export const horaBR = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+
+/** Atualiza o resumo do item (estoque total e lote que vence primeiro) a partir dos lotes. */
+export function comLotes(i: Item, lotes: Lote[]): Item {
+  const ativos = lotes.filter((l) => l.qtd > 0).sort((a, b) => a.validade.localeCompare(b.validade))
+  return { ...i, lotes, estoque: lotes.reduce((s, l) => s + l.qtd, 0), lote: ativos[0]?.codigo, validade: ativos[0]?.validade }
+}
+
+/** Retira `qtd` do item pelos lotes de vencimento mais próximo (FEFO). Sem lotes, só baixa o saldo. */
+export function baixarFefo(i: Item, qtd: number): { item: Item; baixas: BaixaLote[] } {
+  if (i.tipo !== 'produto') return { item: i, baixas: [] }
+  if (!i.lotes?.length) return { item: { ...i, estoque: Math.max(0, i.estoque - qtd) }, baixas: [] }
+  let falta = qtd
+  const baixas: BaixaLote[] = []
+  const lotes = [...i.lotes].sort((a, b) => a.validade.localeCompare(b.validade)).map((l) => {
+    if (falta <= 0 || l.qtd <= 0) return l
+    const t = Math.min(l.qtd, falta)
+    falta -= t
+    baixas.push({ lote: l.codigo, validade: l.validade, qtd: t })
+    return { ...l, qtd: l.qtd - t }
+  })
+  return { item: comLotes(i, lotes), baixas }
+}
 
 function rng(seed: number) {
   let s = seed
@@ -48,7 +71,21 @@ const itensBase: Item[] = [
   { id: 's3', nome: 'Consultoria e projeto de segurança do evento', tipo: 'servico', categoria: 'Consultoria', codigo: '114109000', cst: '000', cClassTrib: '000001', preco: 1500, unidade: 'UN', estoque: 0, minimo: 0 },
 ]
 
-const itens: Item[] = itensBase.map((i) => ({ ...i, custo: Math.round(i.preco * (i.tipo === 'produto' ? 0.52 : 0.58) * 100) / 100 }))
+const mesesDepois = (iso: string, m: number) => {
+  const d = new Date(iso + 'T12:00:00')
+  d.setMonth(d.getMonth() + m)
+  return d.toISOString().slice(0, 10)
+}
+const itens: Item[] = itensBase.map((i) => {
+  const base: Item = { ...i, custo: Math.round(i.preco * (i.tipo === 'produto' ? 0.52 : 0.58) * 100) / 100 }
+  if (i.tipo !== 'produto' || !i.lote || !i.validade) return base
+  // metade do saldo no lote mais antigo, metade num lote mais novo: mostra a baixa pelo vencimento mais próximo
+  const a = Math.floor(i.estoque / 2)
+  return comLotes(base, [
+    { codigo: i.lote, validade: i.validade, qtd: a },
+    { codigo: i.lote.replace(/-.*/, '') + '-B', validade: mesesDepois(i.validade, 6), qtd: i.estoque - a },
+  ])
+})
 
 const clientes: Cliente[] = [
   { id: 'c0', nome: 'Consumidor final', doc: '', cidade: 'Natal', uf: 'RN', municipio: 2408102 },
@@ -187,10 +224,20 @@ function carregar(): Estado {
   try {
     const s = localStorage.getItem(KEY)
     if (s) return JSON.parse(s)
+    const antigo = localStorage.getItem(KEY_ANTIGA)
+    if (antigo) return migrar(JSON.parse(antigo))
   } catch {
     /* ignora */
   }
   return gerarSeed()
+}
+
+/** Traz dados salvos pela versão anterior: cada item com lote único passa a ter a lista de lotes. */
+function migrar(e: Estado): Estado {
+  return {
+    ...e,
+    itens: e.itens.map((i) => (i.tipo === 'produto' && !i.lotes && i.lote && i.validade ? comLotes(i, [{ codigo: i.lote, validade: i.validade, qtd: i.estoque }]) : i)),
+  }
 }
 
 function salvar() {
@@ -234,11 +281,24 @@ export const acoes = {
     const existe = estado.itens.some((i) => i.id === it.id)
     set({ itens: existe ? estado.itens.map((i) => (i.id === it.id ? it : i)) : [...estado.itens, it] })
   },
+  /** Entrada de mercadoria: soma ao lote existente (mesmo código) ou cria um novo. */
+  receberLote(itemId: string, codigo: string, validade: string, qtd: number) {
+    set({
+      itens: estado.itens.map((i) => {
+        if (i.id !== itemId) return i
+        const lotes = [...(i.lotes ?? [])]
+        const k = lotes.findIndex((l) => l.codigo === codigo)
+        if (k >= 0) lotes[k] = { ...lotes[k], validade, qtd: lotes[k].qtd + qtd }
+        else lotes.push({ codigo, validade, qtd })
+        return comLotes(i, lotes)
+      }),
+    })
+  },
   docValidade(id: string, validade: string) {
     set({ documentos: estado.documentos.map((d) => (d.id === id ? { ...d, validade } : d)) })
   },
   importarItens(novos: Item[]) {
-    set({ itens: [...estado.itens, ...novos] })
+    set({ itens: [...estado.itens, ...novos.map((i) => (i.tipo === 'produto' && i.lote && i.validade ? comLotes(i, [{ codigo: i.lote, validade: i.validade, qtd: i.estoque }]) : i))] })
   },
   salvarCliente(c: Cliente) {
     const existe = estado.clientes.some((i) => i.id === c.id)
@@ -253,15 +313,17 @@ export const acoes = {
   },
   novaVenda(clienteId: string, linhas: LinhaVenda[], pagamento: Pagamento, origem: Venda['origem'] = 'balcao'): Venda {
     const numero = Math.max(0, ...estado.vendas.map((v) => v.numero)) + 1
-    const v: Venda = { id: `v${estado.seq}`, numero, data: new Date().toISOString(), clienteId, linhas, pagamento, status: 'aberta', origem, notaIds: [] }
-    set({ vendas: [...estado.vendas, v], seq: estado.seq + 1 })
-    // baixa estoque
-    set({
-      itens: estado.itens.map((i) => {
-        const l = linhas.find((x) => x.itemId === i.id)
-        return l && i.tipo === 'produto' ? { ...i, estoque: Math.max(0, i.estoque - l.qtd) } : i
-      }),
+    // baixa do estoque sempre pelo lote de vencimento mais próximo
+    let itensNovos = estado.itens
+    const linhasBaixa = linhas.map((l) => {
+      const it = itensNovos.find((i) => i.id === l.itemId)
+      if (!it || it.tipo !== 'produto') return l
+      const r = baixarFefo(it, l.qtd)
+      itensNovos = itensNovos.map((i) => (i.id === it.id ? r.item : i))
+      return { ...l, baixas: r.baixas }
     })
+    const v: Venda = { id: `v${estado.seq}`, numero, data: new Date().toISOString(), clienteId, linhas: linhasBaixa, pagamento, status: 'aberta', origem, notaIds: [] }
+    set({ vendas: [...estado.vendas, v], itens: itensNovos, seq: estado.seq + 1 })
     return v
   },
   async pagarEEmitir(vendaId: string, emitir: boolean) {

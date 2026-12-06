@@ -28,7 +28,7 @@ export function Painel({ go }: { go: Go }) {
   })
   const max = Math.max(1, ...dias.map((x) => x.val))
   const baixo = e.itens.filter((i) => i.tipo === 'produto' && i.estoque < i.minimo)
-  const vencendo = e.itens.filter((i) => i.validade && diasAte(i.validade) < 120)
+  const vencendo = e.itens.flatMap((i) => (i.lotes ?? []).filter((l) => l.qtd > 0 && diasAte(l.validade) < 120).map((l) => ({ i, l })))
   const semNota = e.vendas.filter((v) => v.status === 'paga' && !v.notaIds.length)
   const abertas = e.vendas.filter((v) => v.status === 'aberta')
   const semConc = e.maquina.filter((m) => !m.conciliado)
@@ -64,7 +64,7 @@ export function Painel({ go }: { go: Go }) {
           {semNota.length > 0 && <div className="alert bad">🧾 {semNota.length} venda(s) paga(s) sem nota. <button className="btn sm" onClick={() => go('vendas')}>Resolver</button></div>}
           {semConc.length > 0 && <div className="alert warn">🔗 {semConc.length} pagamento(s) da maquininha sem venda ligada. <button className="btn sm" onClick={() => go('maquininha')}>Conciliar</button></div>}
           {baixo.map((i) => <div key={i.id} className="alert warn">📦 Estoque baixo: <b>{i.nome}</b> ({i.estoque} un., mínimo {i.minimo})</div>)}
-          {vencendo.map((i) => <div key={i.id} className="alert bad">⏳ Lote <b>{i.lote}</b> de {i.nome} vence em {diasAte(i.validade!)} dias</div>)}
+          {vencendo.map(({ i, l }) => <div key={i.id + l.codigo} className="alert bad">⏳ Lote <b>{l.codigo}</b> de {i.nome} ({l.qtd} un.) {diasAte(l.validade) < 0 ? `venceu há ${-diasAte(l.validade)} dias` : `vence em ${diasAte(l.validade)} dias`} — será o primeiro a sair nas vendas</div>)}
           {docsVenc.map((d) => <div key={d.id} className="alert bad">📁 <b>{d.nome}</b> vence em {diasAte(d.validade)} dias. <button className="btn sm" onClick={() => go('documentos')}>Ver</button></div>)}
           {eventosPend.map((ev) => <div key={ev.id} className="alert warn">🎆 <b>{ev.nome}</b> em {diasAte(ev.data)} dias — {ev.checklist.filter((c) => !c.ok).length} pendência(s) de segurança. <button className="btn sm" onClick={() => go('eventos')}>Ver</button></div>)}
           {!abertas.length && !semNota.length && !baixo.length && !vencendo.length && !eventosPend.length && !docsVenc.length && <div className="alert ok">Tudo em dia.</div>}
@@ -141,6 +141,7 @@ export function Pdv({ go, pre }: { go: Go; pre?: string }) {
             <button key={i.id} onClick={() => add(i.id)}>
               <b>{i.nome}</b>
               <span>{money(i.preco)} · {i.tipo === 'produto' ? `${i.estoque} em estoque` : 'serviço'}</span>
+              {i.tipo === 'produto' && i.lote && <span> · sai o lote {i.lote} (val. {dataBR(i.validade!)})</span>}
               {i.tipo === 'produto' && i.estoque < i.minimo && <div><span className="tag warn">estoque baixo</span></div>}
             </button>
           ))}
@@ -277,7 +278,7 @@ export function Notas() {
                   <tbody>
                     {venda?.linhas.filter((l) => (L.item(l.itemId)?.tipo === 'servico') === (nota.tipo === 'NFS-e')).map((l) => {
                       const it = L.item(l.itemId)
-                      return <tr key={l.itemId}><td>{it?.nome}{it?.lote && <div style={{ fontSize: 11, color: '#555' }}>Lote {it.lote} · val. {it.validade}</div>}</td><td>{it?.codigo}</td><td className="r">{l.qtd}</td><td className="r">{money(l.preco)}</td><td className="r">{money(l.qtd * l.preco)}</td></tr>
+                      return <tr key={l.itemId}><td>{it?.nome}{l.baixas?.length ? <div style={{ fontSize: 11, color: '#555' }}>{l.baixas.map((b) => `Lote ${b.lote} (val. ${dataBR(b.validade)}) × ${b.qtd}`).join(' · ')}</div> : it?.lote ? <div style={{ fontSize: 11, color: '#555' }}>Lote {it.lote} · val. {dataBR(it.validade!)}</div> : null}</td><td>{it?.codigo}</td><td className="r">{l.qtd}</td><td className="r">{money(l.preco)}</td><td className="r">{money(l.qtd * l.preco)}</td></tr>
                     })}
                   </tbody>
                 </table>
