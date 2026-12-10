@@ -1,4 +1,4 @@
-const C = 'clarao-v1'
+const C = 'idealfogos-v1'
 self.addEventListener('install', (e) => { self.skipWaiting() })
 self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()) })
 self.addEventListener('fetch', (e) => {

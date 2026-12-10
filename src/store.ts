@@ -3,8 +3,8 @@ import type { BaixaLote, Cliente, Config, Estado, Item, LinhaVenda, Lote, Nota, 
 import { calcular, type LinhaCalc } from './tax'
 import { segmentoPorId, type Segmento } from './segmentos'
 
-const KEY = 'clarao-v7'
-const KEY_ANTIGA = 'clarao-v6'
+const KEY = 'idealfogos-v1'
+const KEYS_ANTIGAS = ['clarao-v7', 'clarao-v6']
 
 export const money = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 export const dataBR = (iso: string) => new Date(iso.length === 10 ? iso + 'T12:00:00' : iso).toLocaleDateString('pt-BR')
@@ -41,9 +41,9 @@ function rng(seed: number) {
 }
 
 const config: Config = {
-  empresa: 'Fênix Pirotecnia (demonstração)',
+  empresa: 'Ideal Fogos',
   cor: '#2563eb',
-  cnpj: '12.345.678/0001-90',
+  cnpj: '00.000.000/0001-00', // fictício: o CNPJ real é configurado na implantação
   uf: 'RN',
   municipio: 2408102,
   cidade: 'Natal',
@@ -240,8 +240,16 @@ function carregar(): Estado {
       if (['#ff7a1a', '#d9480f'].includes(e.config.cor)) e.config.cor = '#2563eb'
       return e
     }
-    const antigo = localStorage.getItem(KEY_ANTIGA)
-    if (antigo) return migrar(JSON.parse(antigo))
+    for (const k of KEYS_ANTIGAS) {
+      const antigo = localStorage.getItem(k)
+      if (antigo) {
+        const e = migrar(JSON.parse(antigo))
+        if (/Fênix/.test(e.config.empresa)) e.config.empresa = 'Ideal Fogos'
+        if (e.config.cnpj === '12.345.678/0001-90') e.config.cnpj = '00.000.000/0001-00'
+        if (['#ff7a1a', '#d9480f'].includes(e.config.cor)) e.config.cor = '#2563eb'
+        return e
+      }
+    }
   } catch {
     /* ignora */
   }

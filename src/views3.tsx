@@ -76,7 +76,7 @@ export function Orcamento({ ev, fechar }: { ev: Evento; fechar: () => void }) {
         <div className="noprint" style={{ textAlign: 'right', marginBottom: 8 }}><button className="btn" onClick={() => window.print()}>Imprimir / salvar PDF</button> <button className="btn" onClick={fechar}>Fechar</button></div>
         <div className="danfe">
           <h2 style={{ color: '#111' }}>ORÇAMENTO — {e.config.empresa}</h2>
-          <div>CNPJ {e.config.cnpj} · {e.config.cidade}/{e.config.uf}</div><hr />
+          <div>CNPJ {e.config.cnpj} (exemplo) · {e.config.cidade}/{e.config.uf}</div><hr />
           <div><b>Cliente:</b> {cli?.nome} {cli?.doc && `· ${cli.doc}`}</div>
           <div><b>Evento:</b> {ev.nome} — {ev.cidade}, {dataBR(ev.data)}</div>
           <table style={{ marginTop: 10 }}><thead><tr><th>Serviço</th><th className="r">Valor</th></tr></thead><tbody><tr><td>{s?.nome ?? 'Show pirotécnico'}</td><td className="r">{money(ev.valor)}</td></tr></tbody></table>

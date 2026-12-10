@@ -46,7 +46,7 @@ const ITENS_FOGOS: Item[] = [
 export const SEGMENTOS: Segmento[] = [
   {
     id: 'fogos', nome: 'Fogos de artifício', descricao: 'Loja de fogos e shows pirotécnicos, com lote, validade e checklist de segurança.',
-    empresa: 'Fênix Pirotecnia (demonstração)', cor: '#2563eb', eventos: true, itens: ITENS_FOGOS,
+    empresa: 'Ideal Fogos', cor: '#2563eb', eventos: true, itens: ITENS_FOGOS,
   },
   {
     id: 'adega', nome: 'Adega e bebidas', descricao: 'Vinhos, cervejas e queijos, com validade dos lotes e serviço de degustação.',

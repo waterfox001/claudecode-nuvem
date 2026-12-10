@@ -48,7 +48,7 @@ const DESCRICOES: Record<string, string> = {
   config: 'Empresa, segmento, cores e cálculo de tributos.',
 }
 
-/** Marca do Clarão: quadrado marinho com um raio de luz em azul. */
+/** Marca: quadrado marinho com um raio de luz em azul. */
 function Marca() {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" className="marca">
@@ -87,7 +87,7 @@ export default function App() {
       <aside className="side">
         <div className="side-head">
           <Marca />
-          <div className="org"><b>{e.config.empresa.replace(' (demonstração)', '')}</b><span>Clarão · demonstração</span></div>
+          <div className="org"><b>{e.config.empresa.replace(' (demonstração)', '')}</b><span>Gestão de vendas · demonstração</span></div>
         </div>
         <nav className="nav" aria-label="Menu principal">
           {[...new Set(permitido.map((m) => m.grupo))].map((g) => (

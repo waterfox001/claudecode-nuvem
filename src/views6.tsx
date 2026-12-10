@@ -79,7 +79,7 @@ export function RelatorioMensal() {
           <div style={{ flex: 1, borderTop: '1px solid #888', paddingTop: 4 }}>Responsável pela empresa</div>
           <div style={{ flex: 1, borderTop: '1px solid #888', paddingTop: 4 }}>Contadora (conferência)</div>
         </div>
-        <div className="mut" style={{ fontSize: 11, marginTop: 12 }}>Emitido em {new Date().toLocaleDateString('pt-BR')} pelo Clarão (protótipo).</div>
+        <div className="mut" style={{ fontSize: 11, marginTop: 12 }}>Emitido em {new Date().toLocaleDateString('pt-BR')} pelo sistema de gestão (protótipo de demonstração).</div>
       </div>
     </>
   )

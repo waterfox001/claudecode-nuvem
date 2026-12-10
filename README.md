@@ -1,10 +1,11 @@
-# Clarão — protótipo
+# Ideal Fogos — protótipo de vendas e notas
 
 Sistema de vendas e notas fiscais (produtos e serviços), com maquininha/Pix simulados,
 tela da contadora e a Calculadora de Tributos da Receita Federal.
 
 - Rodar: `npm install` e `npm run dev` (http://127.0.0.1:5199 com `--port 5199`)
-- Publicado (demonstração): https://clarao-demo.rg-freitas001.workers.dev
+- Publicado (demonstração): https://idealfogos.rg-freitas001.workers.dev
+- Guia de funcionalidades (PDF): `public/Ideal-Fogos-funcionalidades.pdf` (fonte em `docs/pdf/funcionalidades.html`)
 - Calculadora oficial (opcional, local): clonar github.com/ReceitaFederal/calculadora-rtc-regime-regular e
   subir em Docker com Maven + Java 25 na porta 8099; o proxy do Vite já aponta para ela.
   Depois, em Configurações, trocar o modo para "Calculadora oficial".

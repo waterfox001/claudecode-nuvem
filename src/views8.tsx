@@ -37,7 +37,7 @@ export function Proposta({ go }: { go: Go }) {
 
       <div className="card hero">
         <div className="eyebrow">Proposta comercial</div>
-        <h1>Clarão para {e.config.empresa.replace(' (demonstração)', '')}</h1>
+        <h1>Sistema de vendas e notas da {e.config.empresa.replace(' (demonstração)', '')}</h1>
         <p className="lead">Vendas, notas fiscais e controle do dia a dia em um só lugar — simples de usar, pensado para quem não é de tecnologia.</p>
         {pr.cliente && <div style={{ marginTop: 12 }}><b>Proposta para {pr.cliente}</b> · {hoje}{pr.validade && ` · válida até ${new Date(pr.validade + 'T12:00:00').toLocaleDateString('pt-BR')}`}</div>}
       </div>
@@ -79,7 +79,7 @@ export function Proposta({ go }: { go: Go }) {
           </ul>
         </div>
       </div>
-      <div className="mut" style={{ fontSize: 11, marginTop: 14 }}>Clarão — protótipo de demonstração. Nenhum dado nesta tela é real.</div>
+      <div className="mut" style={{ fontSize: 11, marginTop: 14 }}>Protótipo de demonstração. Os valores e dados desta tela são exemplos.</div>
     </>
   )
 }

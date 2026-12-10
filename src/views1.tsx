@@ -279,7 +279,7 @@ export function Notas() {
             {aba === 'doc' && (
               <div className="danfe">
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <div><b style={{ fontSize: 16 }}>{e.config.empresa}</b><br />CNPJ {e.config.cnpj} · {e.config.cidade}/{e.config.uf}</div>
+                  <div><b style={{ fontSize: 16 }}>{e.config.empresa}</b><br />CNPJ {e.config.cnpj} (exemplo) · {e.config.cidade}/{e.config.uf}</div>
                   <div style={{ textAlign: 'right' }}><b>{nota.tipo === 'NFS-e' ? 'NOTA FISCAL DE SERVIÇO' : nota.tipo === 'NF-e' ? 'DANFE — NF-e' : 'NFC-e (consumidor)'}</b><br />Nº {nota.numero} · Série {nota.serie}<br />{dataBR(nota.data)} {horaBR(nota.data)}</div>
                 </div>
                 {nota.status === 'cancelada' && <div style={{ color: '#b00', fontWeight: 800, fontSize: 22, margin: '8px 0' }}>CANCELADA</div>}
