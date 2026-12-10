@@ -55,6 +55,13 @@ export function useRotulosAutomaticos() {
         if (!alvo.id) alvo.id = `auto-${++n}`
         l.setAttribute('for', alvo.id)
       })
+      // Tabelas com cabeçalho: cada célula guarda o nome da coluna, para o celular mostrar a linha como cartão
+      document.querySelectorAll('table').forEach((t) => {
+        const cab = [...t.querySelectorAll(':scope > thead th')].map((th) => th.textContent?.trim() ?? '')
+        if (!cab.length) return
+        t.classList.add('resp')
+        t.querySelectorAll(':scope > tbody > tr').forEach((tr) => [...tr.children].forEach((td, i) => { if (td.getAttribute('data-label') !== cab[i]) td.setAttribute('data-label', cab[i] ?? '') }))
+      })
     }
     ligar()
     const obs = new MutationObserver(() => ligar())

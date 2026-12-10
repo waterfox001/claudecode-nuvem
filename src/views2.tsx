@@ -262,7 +262,7 @@ export function Config() {
         <div className="mut" style={{ fontSize: 13, marginBottom: 10 }}>Escolha o tipo de negócio para começar com um catálogo e cores prontos. Atenção: troca os dados de demonstração (o modo da calculadora é mantido).</div>
         <div className="grid g4">
           {SEGMENTOS.map((sg) => (
-            <button key={sg.id} className="btn" style={{ textAlign: 'left', padding: 14, borderColor: c.segmento === sg.id || (!c.segmento && sg.id === 'fogos') ? sg.cor : undefined, borderWidth: 2 }} aria-pressed={c.segmento === sg.id}
+            <button key={sg.id} className="btn seg" style={{ borderColor: c.segmento === sg.id || (!c.segmento && sg.id === 'fogos') ? sg.cor : undefined, borderWidth: 2 }} aria-pressed={c.segmento === sg.id}
               onClick={() => { if (confirm(`Trocar para “${sg.nome}”? Os dados de demonstração serão refeitos.`)) acoes.aplicarSegmento(sg.id) }}>
               <b>{sg.nome}</b><div className="mut" style={{ fontSize: 12, marginTop: 4 }}>{sg.descricao}</div>
               <div style={{ marginTop: 8, width: 36, height: 8, borderRadius: 4, background: sg.cor }} />
