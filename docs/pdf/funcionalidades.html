@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Ideal Fogos — Guia de funcionalidades do sistema</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  :root { --navy: #14243a; --fg: #0f1b2d; --primary: #2563eb; --mut: #64748b; --border: #e8ecf1; --muted: #f1f4f8; --info: #eff6ff; --warn: #fffbeb; --warnfg: #b45309; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Inter Variable', Inter, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--fg); font-size: 10.5pt; line-height: 1.55; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1, h2, h3 { color: var(--navy); letter-spacing: -.02em; margin: 0; }
+  h2 { font-size: 17pt; margin-bottom: 4px; }
+  h3 { font-size: 11.5pt; margin: 14px 0 4px; }
+  p { margin: 6px 0; }
+  ul { margin: 6px 0; padding-left: 18px; }
+  li { margin: 3px 0; }
+  .capa { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; }
+  .marca { display: flex; align-items: center; gap: 12px; font-weight: 600; color: var(--navy); font-size: 13pt; }
+  .marca svg { width: 40px; height: 40px; }
+  .capa h1 { font-size: 34pt; line-height: 1.1; margin-top: 70mm; }
+  .capa .sub { font-size: 14pt; color: var(--mut); margin-top: 12px; max-width: 140mm; }
+  .eyebrow { color: var(--primary); font-weight: 600; font-size: 10pt; text-transform: uppercase; letter-spacing: .08em; }
+  .aviso { background: var(--warn); border: 1px solid #f3dfb4; color: #7a3d06; border-radius: 8px; padding: 10px 14px; font-size: 9.5pt; }
+  .info { background: var(--info); border: 1px solid #d3defb; border-radius: 8px; padding: 10px 14px; font-size: 9.5pt; }
+  .secao { page-break-before: always; }
+  .secao:first-of-type { page-break-before: auto; }
+  .bloco { break-inside: avoid; margin-top: 14px; }
+  .lead { color: var(--mut); font-size: 11pt; margin: 2px 0 10px; }
+  img.tela { width: 100%; border: 1px solid var(--border); border-radius: 8px; margin: 8px 0 4px; display: block; }
+  .legenda { font-size: 8.5pt; color: var(--mut); margin-bottom: 6px; }
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  .cel { display: flex; gap: 14px; justify-content: center; }
+  .cel img { width: 52mm; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 8px 0; }
+  th { text-align: left; color: var(--mut); font-weight: 500; border-bottom: 1px solid var(--border); padding: 6px 8px; }
+  td { border-bottom: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+  .tag { display: inline-block; padding: 0 7px; border-radius: 99px; font-size: 8.5pt; font-weight: 500; background: var(--info); color: var(--primary); }
+  .indice { columns: 2; column-gap: 12mm; padding: 0; list-style: none; counter-reset: i; }
+  .indice li { counter-increment: i; padding: 5px 0; border-bottom: 1px solid var(--border); break-inside: avoid; }
+  .indice li::before { content: counter(i, decimal-leading-zero); color: var(--primary); font-weight: 600; margin-right: 10px; font-size: 9pt; }
+</style>
+</head>
+<body>
+
+<section class="capa">
+  <div class="marca"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#14243A"/><path d="M18.5 7 11 18h6l-2.5 7L22 14h-6z" fill="#2563EB"/></svg>Ideal Fogos</div>
+  <div>
+    <div class="eyebrow">Guia de funcionalidades</div>
+    <h1>Sistema de vendas<br />e notas fiscais</h1>
+    <p class="sub">Tudo o que o sistema faz, tela por tela, explicado de forma simples: vendas, Pix e maquininha, notas fiscais, estoque com lote e validade, shows, licenças e contabilidade.</p>
+  </div>
+  <div>
+    <div class="aviso"><b>Versão de demonstração.</b> As notas, os pagamentos Pix e de maquininha e os valores de tributos mostrados aqui são simulados e não têm valor fiscal. Os códigos NCM/NBS e as alíquotas são exemplos que devem ser conferidos pela contabilidade. O CNPJ exibido nas telas é fictício.</div>
+    <p style="color:var(--mut);font-size:9pt;margin-top:10px">Dezembro de 2026</p>
+  </div>
+</section>
+
+<section class="secao">
+  <h2>Sumário</h2>
+  <ol class="indice">
+    <li>Visão geral e perfis de acesso</li>
+    <li>Painel</li>
+    <li>Nova venda (balcão)</li>
+    <li>Pix e maquininha</li>
+    <li>Vendas e emissão em lote</li>
+    <li>Conciliação diária da maquininha</li>
+    <li>Notas fiscais</li>
+    <li>Cálculo dos tributos</li>
+    <li>Produtos e serviços</li>
+    <li>Lote e validade</li>
+    <li>Clientes</li>
+    <li>Shows e eventos</li>
+    <li>Licenças e documentos</li>
+    <li>Contabilidade</li>
+    <li>Relatório mensal para a contadora</li>
+    <li>Consultas rápidas</li>
+    <li>Configurações e modelos de segmento</li>
+    <li>Apresentação e questionário</li>
+    <li>Tour guiado, celular e acessibilidade</li>
+    <li>O que falta para uso real</li>
+  </ol>
+
+  <div class="bloco">
+    <h2 style="margin-top:20px">1. Visão geral</h2>
+    <p class="lead">Um único sistema para vender, receber, emitir notas e acompanhar o negócio, feito para quem não é da área de tecnologia.</p>
+    <p>O sistema reúne no mesmo lugar o que hoje costuma ficar espalhado em planilhas, cadernos, no site da prefeitura e no aplicativo da maquininha. Ele funciona no navegador do computador, do tablet e do celular, e pode ser instalado como aplicativo na tela inicial do celular.</p>
+    <h3>Perfis de acesso</h3>
+    <p>No topo da tela é possível ver o sistema como cada tipo de usuário. Cada perfil enxerga apenas as telas de que precisa:</p>
+    <table>
+      <tr><th>Perfil</th><th>O que vê</th></tr>
+      <tr><td><b>Dono</b></td><td>Todas as telas: vendas, financeiro, fiscal, cadastros, configurações e apresentação.</td></tr>
+      <tr><td><b>Balcão</b></td><td>Painel, nova venda, vendas, maquininha, notas, clientes e shows. Não acessa cadastro de produtos, configurações nem contabilidade.</td></tr>
+      <tr><td><b>Contadora</b></td><td>Painel, conciliação, notas fiscais, contabilidade e relatório mensal.</td></tr>
+    </table>
+    <img class="tela" src="painel.png" alt="" />
+  </div>
+</section>
+
+<section class="secao">
+  <h2>2. Painel</h2>
+  <p class="lead">O resumo do negócio assim que o sistema abre.</p>
+  <ul>
+    <li><b>Indicadores dos últimos 30 dias:</b> faturamento, número de vendas e ticket médio, notas autorizadas, CBS + IBS estimados, lucro bruto estimado com margem, e quanto da receita vem de produtos e quanto de serviços (shows).</li>
+    <li><b>Gráfico de vendas dos últimos 14 dias</b>: passando o dedo ou o mouse sobre cada barra aparece o valor do dia.</li>
+    <li><b>Atenção hoje</b>: lista do que precisa de ação, cada item com um botão que leva direto para resolver:
+      <ul>
+        <li>vendas aguardando pagamento;</li>
+        <li>vendas pagas que ainda não têm nota;</li>
+        <li>divergências entre a maquininha e as vendas;</li>
+        <li>produtos abaixo do estoque mínimo;</li>
+        <li>lotes que vencem nos próximos 120 dias (indicando qual sai primeiro);</li>
+        <li>licenças e documentos que vencem nos próximos 60 dias;</li>
+        <li>shows nos próximos 45 dias com itens de segurança pendentes.</li>
+      </ul></li>
+    <li><b>Mais vendidos</b> do mês e <b>últimas notas</b> emitidas.</li>
+  </ul>
+
+  <h2 style="margin-top:22px">3. Nova venda (balcão)</h2>
+  <p class="lead">Venda rápida, com produtos e serviços no mesmo carrinho.</p>
+  <img class="tela" src="pdv2.png" alt="" />
+  <ul>
+    <li>Toque nos produtos ou serviços para adicionar; ajuste a quantidade ou remova itens no carrinho. Há busca por nome e abas separando produtos e serviços.</li>
+    <li>Cada produto mostra preço, estoque e <b>qual lote vai sair</b> (o de vencimento mais próximo). Produtos abaixo do mínimo aparecem com o selo “estoque baixo”.</li>
+    <li>Escolha do cliente (ou “Consumidor final”).</li>
+    <li><b>Tributos calculados na hora</b> enquanto a venda é montada (CBS, IBS e, como informação, ISS e ICMS).</li>
+    <li>O sistema avisa <b>quais notas vão ser geradas</b>: NFC-e para consumidor final, NF-e para empresa (CNPJ), NFS-e para serviços como shows. Uma venda com produto e serviço gera as duas notas automaticamente.</li>
+    <li>Formas de pagamento: Pix, crédito, débito e dinheiro. Em dinheiro, a venda é recebida e as notas saem na hora; no cartão, a venda vai para a maquininha; no Pix, pode-se gerar o QR Code.</li>
+  </ul>
+</section>
+
+<section class="secao">
+  <h2>4. Pix e maquininha</h2>
+  <p class="lead">Quando o cliente paga, a venda é baixada e a nota sai sozinha.</p>
+  <div class="duas">
+    <div><img class="tela" src="pix.png" alt="" /><div class="legenda">QR Code Pix da venda (simulado).</div></div>
+    <div><img class="tela" src="maquininha.png" alt="" /><div class="legenda">Simulador da maquininha e avisos recebidos.</div></div>
+  </div>
+  <ul>
+    <li><b>Pix:</b> o sistema gera um QR Code com o valor da venda. Quando o pagamento é confirmado, a venda é marcada como paga e as notas são emitidas.</li>
+    <li><b>Maquininha:</b> a tela mostra a cobrança (valor, crédito/débito/Pix, parcelas e bandeira). Ao aprovar, o sistema recebe o aviso do pagamento, encontra a venda pelo valor e <b>emite a nota automaticamente</b> (essa automação pode ser ligada ou desligada em Configurações).</li>
+    <li>Também é possível fazer uma <b>cobrança avulsa</b>, sem venda ligada, que depois aparece na conciliação.</li>
+    <li>O painel “Aviso recebido” mostra exatamente o que a maquininha envia ao sistema e a lista dos últimos pagamentos, com a situação de cada um (conciliado ou sem venda).</li>
+  </ul>
+  <div class="info">Na versão real, cada marca de maquininha (Stone, Cielo, Rede, PagBank, Mercado Pago etc.) e o banco do Pix enviam esse aviso por integração própria.</div>
+
+  <h2 style="margin-top:22px">5. Vendas e emissão em lote</h2>
+  <p class="lead">Histórico completo das vendas.</p>
+  <ul>
+    <li>Lista com número, data e hora, cliente, forma de pagamento, situação (paga ou aguardando), notas geradas e total.</li>
+    <li>Ações em cada venda: <b>cobrar</b> na maquininha, abrir o <b>QR Code Pix</b>, <b>receber e emitir</b>, ou <b>emitir notas</b> de uma venda paga sem nota.</li>
+    <li><b>Emitir todas de uma vez:</b> quando existem vendas pagas sem nota, um único botão emite as notas de todas elas.</li>
+  </ul>
+  <img class="tela" src="vendas.png" alt="" />
+</section>
+
+<section class="secao">
+  <h2>6. Conciliação diária da maquininha</h2>
+  <p class="lead">Confere, dia a dia, se o que a maquininha recebeu bate com o que foi vendido.</p>
+  <img class="tela" src="conciliacao.png" alt="" />
+  <ul>
+    <li>Escolha o dia (atalhos para ontem, hoje e para os dias que têm pendência).</li>
+    <li>Resumo do dia: total recebido na maquininha, total das vendas no cartão, diferença e situação.</li>
+    <li>O sistema identifica automaticamente quatro tipos de problema:
+      <table>
+        <tr><th>Divergência</th><th>O que significa</th><th>Como resolver</th></tr>
+        <tr><td>Pagamento sem venda</td><td>A maquininha recebeu, mas não há venda ligada.</td><td>Ligar a uma venda existente.</td></tr>
+        <tr><td>Venda sem aviso</td><td>Venda paga no cartão sem registro da maquininha.</td><td>Registrar o pagamento manualmente.</td></tr>
+        <tr><td>Valor diferente</td><td>O valor cobrado não é o valor da venda.</td><td>Conferir e anotar a observação.</td></tr>
+        <tr><td>Duplicidade</td><td>A mesma venda tem dois pagamentos.</td><td>Conferir e anotar a observação.</td></tr>
+      </table></li>
+    <li>Cada divergência pode ser <b>marcada como conferida</b> com uma observação (ex.: “conferido com o extrato”). As já tratadas ficam registradas.</li>
+    <li><b>Relatório de divergências imprimível</b>, pronto para salvar em PDF.</li>
+  </ul>
+</section>
+
+<section class="secao">
+  <h2>7. Notas fiscais</h2>
+  <p class="lead">Todas as notas emitidas, com documento, cálculo e arquivo XML.</p>
+  <img class="tela" src="nota.png" alt="" />
+  <ul>
+    <li>Filtro por tipo: <span class="tag">NF-e</span> <span class="tag">NFC-e</span> <span class="tag">NFS-e</span>.</li>
+    <li>Ao abrir uma nota: o <b>documento</b> (no formato de DANFE), com os itens, os <b>lotes e validades</b> de onde cada produto saiu, os tributos, a chave de acesso e o protocolo; a <b>memória de cálculo</b> dos tributos; e o <b>XML</b>.</li>
+    <li><b>Imprimir</b> a nota e <b>cancelar</b> a nota.</li>
+    <li><b>Reemissão:</b> uma nota cancelada pode ser reemitida com número novo. A lista mostra qual nota substitui qual.</li>
+    <li><b>Reemitir todas:</b> um botão reemite de uma vez todas as notas canceladas que ainda não têm substituta.</li>
+    <li>A numeração das notas é sequencial e controlada pelo sistema.</li>
+  </ul>
+
+  <h2 style="margin-top:22px">8. Cálculo dos tributos</h2>
+  <p class="lead">Preparado para a reforma tributária (CBS e IBS).</p>
+  <ul>
+    <li><b>Modo demonstração:</b> cálculo local simples, com alíquotas configuráveis.</li>
+    <li><b>Modo calculadora oficial:</b> o sistema envia cada venda para a <b>Calculadora de Tributos da Receita Federal</b> (programa oficial que roda no computador ou servidor da empresa) e usa o resultado dela. Se ela estiver fora do ar, o sistema avisa e usa o cálculo de demonstração. Esse modo foi testado com a calculadora oficial rodando.</li>
+    <li>ISS (serviços) e ICMS (produtos) aparecem como valores informativos, com alíquotas configuráveis. Cada nota indica se o valor veio da calculadora oficial ou do cálculo de demonstração.</li>
+  </ul>
+</section>
+
+<section class="secao">
+  <h2>9. Produtos e serviços</h2>
+  <p class="lead">Catálogo com custo, margem, estoque e códigos fiscais.</p>
+  <img class="tela" src="produtos.png" alt="" />
+  <ul>
+    <li>Cadastro de produtos e serviços: nome, categoria, classe do produto, código NCM (produto) ou NBS (serviço), preço, custo, unidade, estoque e estoque mínimo.</li>
+    <li>A lista mostra os lotes de cada produto, o estoque com barra de nível, o custo, o preço e a <b>margem</b> (destacada quando está baixa).</li>
+    <li><b>Importar planilha:</b> carrega produtos de um arquivo CSV salvo do Excel, com um modelo pronto para baixar.</li>
+    <li>Aviso permanente de que os códigos NCM/NBS precisam ser confirmados com a contabilidade.</li>
+  </ul>
+
+  <h2 style="break-before:page">10. Lote e validade</h2>
+  <p class="lead">Sai sempre primeiro o lote que vence primeiro.</p>
+  <div class="duas">
+    <div>
+      <ul>
+        <li>Cada produto pode ter <b>vários lotes</b>, cada um com código, validade e quantidade. O estoque total é a soma dos lotes.</li>
+        <li><b>Receber lote:</b> ao chegar mercadoria, informa-se o código, a validade e a quantidade. Se o lote já existir, a quantidade é somada.</li>
+        <li><b>Baixa automática pelo vencimento mais próximo:</b> ao vender, o sistema retira do lote mais antigo e, se ele acabar, continua no seguinte. A venda e a nota guardam de quais lotes saiu cada unidade. Lotes perto de vencer aparecem no Painel.</li>
+      </ul>
+    </div>
+    <div><img class="tela" src="lote.png" alt="" /></div>
+  </div>
+</section>
+
+<section class="secao">
+  <h2>11. Clientes</h2>
+  <p class="lead">Cadastro simples, com o total já comprado por cada cliente.</p>
+  <ul>
+    <li>Nome, CPF ou CNPJ, cidade e estado.</li>
+    <li>O documento do cliente define o tipo de nota: com CNPJ sai NF-e; consumidor final sai NFC-e.</li>
+    <li>Botão <b>Vender</b> em cada cliente, que abre a venda já com ele selecionado.</li>
+  </ul>
+
+  <h2 style="margin-top:22px">12. Shows e eventos</h2>
+  <p class="lead">Controle dos shows pirotécnicos, com checklist de segurança.</p>
+  <img class="tela" src="eventos.png" alt="" />
+  <ul>
+    <li>Cada show tem cliente, cidade, data (com contagem de dias), valor e um <b>checklist de segurança e documentos</b>: contrato e sinal, autorização do Corpo de Bombeiros, anuência da prefeitura, ART do responsável técnico, comunicação ao órgão de produtos controlados, seguro, perímetro de segurança, equipe e transporte.</li>
+    <li>Barra de progresso e selo de alerta quando o show está próximo e ainda há pendências.</li>
+    <li><b>Orçamento do show</b> pronto para imprimir e botão <b>Faturar serviço</b> (abre a venda para o cliente do evento).</li>
+    <li>A lista de exigências é um exemplo e deve ser ajustada às regras da cidade e dos órgãos competentes.</li>
+  </ul>
+</section>
+
+<section class="secao">
+  <h2>13. Licenças e documentos</h2>
+  <p class="lead">Nenhum documento vence sem aviso.</p>
+  <ul>
+    <li>Controle de validade de documentos como certificado de registro de produtos controlados, vistoria do depósito (Bombeiros), alvará de funcionamento, certificado digital e seguro.</li>
+    <li>Cada documento mostra quantos dias faltam, com cor de alerta, e a data pode ser atualizada direto na lista.</li>
+    <li>Documentos que vencem em menos de 60 dias aparecem no Painel.</li>
+  </ul>
+  <img class="tela" src="documentos.png" alt="" />
+
+  <h2 style="margin-top:22px">14. Contabilidade</h2>
+  <p class="lead">Tudo o que a contadora precisa, por período.</p>
+  <ul>
+    <li>Períodos de 7, 30 ou 90 dias.</li>
+    <li>Total vendido, quantidade e valor das notas de produto e de serviço, e totais de CBS, IBS e ISS.</li>
+    <li>Vendas por categoria, por forma de pagamento e por cidade do cliente.</li>
+    <li><b>Baixar CSV</b> com todas as notas (abre no Excel), <b>imprimir/salvar em PDF</b>. O envio automático por e-mail para a contadora (todo mês, com CSV e PDF anexados) está simulado na demonstração.</li>
+  </ul>
+</section>
+
+<section class="secao">
+  <h2>15. Relatório mensal para a contadora</h2>
+  <p class="lead">Um relatório por mês, pronto para imprimir ou salvar em PDF.</p>
+  <img class="tela" src="relatorio.png" alt="" />
+  <ul>
+    <li>Escolha qualquer um dos últimos 12 meses.</li>
+    <li><b>Resumo:</b> vendas pagas, notas de produto e de serviço autorizadas, notas canceladas, e CBS, IBS, ISS e ICMS estimados.</li>
+    <li>Vendas por forma de pagamento e por categoria.</li>
+    <li><b>Pontos de atenção:</b> vendas sem nota, notas canceladas sem reemissão e divergências de maquininha em aberto.</li>
+    <li>Lista de todas as notas do mês e espaço para assinatura do responsável e da contadora.</li>
+  </ul>
+
+  <h2 style="margin-top:22px">16. Consultas rápidas</h2>
+  <p class="lead">Perguntas em português sobre os números do negócio.</p>
+  <p>Botões com perguntas prontas e um campo livre. Exemplos: “Quanto vendi hoje?”, “Qual o lucro do mês?”, “Qual o produto mais vendido?”, “Quem é meu melhor cliente?”, “O que está com estoque baixo?”, “Tem lote vencendo?”, “Quanto de imposto paguei no mês?”. As respostas são calculadas a partir dos dados do próprio sistema.</p>
+</section>
+
+<section class="secao">
+  <h2>17. Configurações e modelos de segmento</h2>
+  <p class="lead">O sistema se adapta à empresa.</p>
+  <img class="tela" src="config.png" alt="" />
+  <ul>
+    <li><b>Empresa:</b> nome, CNPJ, cidade e <b>cor da marca</b> (o sistema inteiro passa a usar a cor escolhida).</li>
+    <li><b>Emissão automática:</b> liga ou desliga a emissão da nota assim que a maquininha aprova o pagamento.</li>
+    <li><b>Cálculo de tributos:</b> escolha entre modo demonstração e calculadora oficial da Receita, endereço da calculadora com botão “Testar conexão”, ano e alíquotas.</li>
+    <li><b>Modelos de segmento:</b> com um clique o sistema troca catálogo, nome e cores para outros tipos de negócio (fogos de artifício, adega e bebidas, loja de brinquedos, cafeteria e padaria). Mostra que a mesma base atende vários ramos.</li>
+    <li><b>Restaurar dados de demonstração</b>, para recomeçar a apresentação do zero.</li>
+  </ul>
+
+  <h2 style="margin-top:22px">18. Apresentação e questionário</h2>
+  <ul>
+    <li><b>Apresentação:</b> tela para mostrar o sistema ao cliente, com campos de proposta (nome do cliente, validade, implantação, mensalidade e observações), resumo dos módulos com atalho “Ver na prática” e quadro de transparência sobre o que é demonstração. Pode ser impressa em PDF.</li>
+    <li><b>Questionário de levantamento:</b> página separada, feita para celular, com 37 perguntas sobre a empresa, vendas, pagamentos, notas, estoque, shows, equipamentos e prioridades. As respostas podem ser enviadas pelo WhatsApp, copiadas ou salvas em PDF.</li>
+  </ul>
+  <img class="tela" src="apresentacao.png" alt="" />
+</section>
+
+<section class="secao">
+  <h2>19. Tour guiado, celular e acessibilidade</h2>
+  <ul>
+    <li><b>Tour guiado</b> de 8 passos no primeiro acesso, que passa pelas telas principais. Pode ser revisto a qualquer momento pelo botão “Tour”.</li>
+    <li><b>Celular:</b> todas as telas cabem na largura do celular, sem precisar de zoom. As tabelas viram cartões empilhados, os botões ficam maiores e os campos não dão zoom ao tocar.</li>
+    <li><b>Aplicativo instalável:</b> pode ser adicionado à tela inicial do celular ou do computador.</li>
+    <li><b>Acessibilidade:</b> navegação por teclado, foco visível, tecla Esc fecha janelas, campos com nome lido pelos leitores de tela e respeito à opção de reduzir animações.</li>
+    <li><b>Impressão:</b> notas, orçamentos, conciliação, contabilidade, relatório mensal e proposta saem em folha branca, prontos para PDF.</li>
+  </ul>
+  <div class="cel">
+    <img src="cel-painel.png" alt="" />
+    <img src="cel-vendas.png" alt="" />
+    <img src="questionario.png" alt="" />
+  </div>
+  <div class="legenda" style="text-align:center">Painel e vendas no celular, e o questionário de levantamento.</div>
+</section>
+
+<section class="secao">
+  <h2>20. O que falta para uso real</h2>
+  <p class="lead">A demonstração mostra como o sistema funciona. Para operar de verdade, estes passos são necessários:</p>
+  <table>
+    <tr><th>Item</th><th>O que é preciso</th></tr>
+    <tr><td><b>Notas fiscais válidas</b></td><td>Certificado digital da empresa (A1), credenciamento e homologação na SEFAZ e na prefeitura, e um emissor autorizado (próprio ou serviço de emissão por API).</td></tr>
+    <tr><td><b>Pix real</b></td><td>Integração com o banco ou provedor de pagamentos da empresa, para gerar a cobrança e receber o aviso de pagamento.</td></tr>
+    <tr><td><b>Maquininha real</b></td><td>Integração com a empresa da maquininha usada (cada marca tem a sua).</td></tr>
+    <tr><td><b>Códigos e alíquotas</b></td><td>Conferência dos códigos NCM/NBS de cada produto e das alíquotas pela contabilidade.</td></tr>
+    <tr><td><b>Dados na nuvem</b></td><td>Hoje os dados ficam no navegador. Na versão real: banco de dados na nuvem, login por usuário, várias lojas e cópias de segurança automáticas.</td></tr>
+    <tr><td><b>Exigências locais</b></td><td>Ajustar o checklist de shows e a lista de licenças às regras da cidade e dos órgãos competentes.</td></tr>
+  </table>
+  <div class="aviso" style="margin-top:14px">Este documento descreve um protótipo de demonstração. Notas, pagamentos e tributos exibidos são simulados e não têm valor fiscal.</div>
+</section>
+
+</body>
+</html>
