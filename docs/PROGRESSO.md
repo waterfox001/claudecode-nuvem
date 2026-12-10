@@ -24,4 +24,4 @@ Tudo continua **simulado e sem valor fiscal**. Nenhum dado real, chave ou creden
 ## Renomeação e guia em PDF
 
 - O nome do sistema saiu de toda a interface: a empresa é **Ideal Fogos** (CNPJ de exemplo `00.000.000/0001-00`, fictício). Título, ícone, manifesto, cache e chave de dados foram renomeados; dados antigos do navegador migram sozinhos.
-- **Guia de funcionalidades em PDF** (18 páginas, com telas): `public/Ideal-Fogos-funcionalidades.pdf`, publicado junto com o site em `/Ideal-Fogos-funcionalidades.pdf`. Fonte em `docs/pdf/funcionalidades.html`.
+- **Lista de funcionalidades em PDF** (2 páginas, só tópicos): `public/Ideal-Fogos-funcionalidades.pdf`, publicada em `/Ideal-Fogos-funcionalidades.pdf`. Fonte em `docs/pdf/lista-funcionalidades.html`. O guia detalhado com telas continua em `docs/pdf/funcionalidades.html`.
