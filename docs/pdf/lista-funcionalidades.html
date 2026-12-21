@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Ideal Fogos — Funcionalidades do sistema</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Inter Variable', Inter, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #0f1b2d; font-size: 10.5pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  header { border-bottom: 2px solid #14243a; padding-bottom: 10px; margin-bottom: 14px; }
+  h1 { color: #14243a; font-size: 22pt; letter-spacing: -.02em; margin: 0; }
+  header p { color: #64748b; margin: 4px 0 0; font-size: 11pt; }
+  .grade { columns: 2; column-gap: 10mm; }
+  section { break-inside: avoid; margin-bottom: 12px; }
+  h2 { color: #2563eb; font-size: 11pt; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 4px; }
+  ul { margin: 0; padding-left: 16px; }
+  li { margin: 1.5px 0; }
+  .nota { margin-top: 8px; font-size: 9pt; color: #64748b; border-top: 1px solid #e8ecf1; padding-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ideal Fogos — Funcionalidades do sistema</h1>
+  <p>Sistema de vendas, notas fiscais e gestão</p>
+</header>
+
+<div class="grade">
+<section>
+  <h2>Painel</h2>
+  <ul>
+    <li>Faturamento, vendas e ticket médio</li>
+    <li>Notas emitidas e canceladas</li>
+    <li>Impostos estimados (CBS e IBS)</li>
+    <li>Lucro bruto e margem</li>
+    <li>Gráfico de vendas dos últimos dias</li>
+    <li>Alertas de estoque baixo</li>
+    <li>Alertas de lotes perto de vencer</li>
+    <li>Alertas de documentos vencendo</li>
+    <li>Próximos shows</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Venda rápida (PDV)</h2>
+  <ul>
+    <li>Venda de produtos e serviços</li>
+    <li>Busca de produtos</li>
+    <li>Escolha do cliente</li>
+    <li>Desconto</li>
+    <li>Pagamento em dinheiro, Pix, débito ou crédito</li>
+    <li>Emissão automática da nota ao finalizar</li>
+    <li>Funciona no computador e no celular</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Pagamentos</h2>
+  <ul>
+    <li>QR Code Pix com o valor da venda</li>
+    <li>Cobrança na maquininha</li>
+    <li>Baixa automática da venda ao receber</li>
+    <li>Cobrança avulsa (sem venda)</li>
+    <li>Histórico de pagamentos recebidos</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Vendas</h2>
+  <ul>
+    <li>Histórico completo de vendas</li>
+    <li>Situação: paga ou aguardando</li>
+    <li>Receber vendas pendentes</li>
+    <li>Emissão de notas em lote</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Notas fiscais</h2>
+  <ul>
+    <li>NF-e, NFC-e e NFS-e</li>
+    <li>Tipo de nota definido pelo cliente</li>
+    <li>Nota separada para produtos e serviços</li>
+    <li>Visualização no formato DANFE</li>
+    <li>Arquivo XML</li>
+    <li>Memória de cálculo dos tributos</li>
+    <li>Impressão</li>
+    <li>Cancelamento</li>
+    <li>Reemissão de notas canceladas</li>
+    <li>Reemissão em lote</li>
+    <li>Numeração sequencial automática</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Tributos</h2>
+  <ul>
+    <li>Cálculo de CBS e IBS (reforma tributária)</li>
+    <li>Integração com a Calculadora de Tributos da Receita Federal</li>
+    <li>ICMS e ISS informativos</li>
+    <li>Alíquotas configuráveis</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Conciliação da maquininha</h2>
+  <ul>
+    <li>Conferência diária: maquininha × vendas</li>
+    <li>Pagamento sem venda</li>
+    <li>Venda sem pagamento registrado</li>
+    <li>Valor diferente</li>
+    <li>Pagamento duplicado</li>
+    <li>Marcar divergência como conferida, com observação</li>
+    <li>Relatório de divergências para imprimir</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Produtos e estoque</h2>
+  <ul>
+    <li>Cadastro de produtos e serviços</li>
+    <li>Categoria e classe do produto</li>
+    <li>Códigos NCM e NBS</li>
+    <li>Preço, custo e margem</li>
+    <li>Estoque e estoque mínimo</li>
+    <li>Importação por planilha (Excel/CSV)</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Lote e validade</h2>
+  <ul>
+    <li>Vários lotes por produto</li>
+    <li>Recebimento de lote com validade</li>
+    <li>Saída automática do lote que vence primeiro</li>
+    <li>Lote registrado na venda e na nota</li>
+    <li>Aviso de lotes vencendo</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Clientes</h2>
+  <ul>
+    <li>Cadastro com CPF ou CNPJ</li>
+    <li>Cidade e estado</li>
+    <li>Total comprado por cliente</li>
+    <li>Venda direto pelo cadastro</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Shows e eventos</h2>
+  <ul>
+    <li>Agenda de shows com contagem de dias</li>
+    <li>Checklist de segurança e documentos</li>
+    <li>Progresso de cada show</li>
+    <li>Orçamento do show para imprimir</li>
+    <li>Faturamento do serviço</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Licenças e documentos</h2>
+  <ul>
+    <li>Controle de validade (alvará, Bombeiros, certificado digital, registro de produtos controlados, seguro)</li>
+    <li>Aviso antes de vencer</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Contabilidade</h2>
+  <ul>
+    <li>Resumo por período</li>
+    <li>Vendas por categoria, pagamento e cidade</li>
+    <li>Exportação em CSV (Excel)</li>
+    <li>Exportação em PDF</li>
+    <li>Envio mensal para a contadora</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Relatório mensal</h2>
+  <ul>
+    <li>Relatório do mês para a contadora</li>
+    <li>Resumo de vendas, notas e tributos</li>
+    <li>Pendências do mês</li>
+    <li>Lista de notas</li>
+    <li>Pronto para imprimir ou salvar em PDF</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Consultas rápidas</h2>
+  <ul>
+    <li>Perguntas em português sobre o negócio (vendas, lucro, produto mais vendido, melhor cliente, estoque, impostos)</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Usuários e acessos</h2>
+  <ul>
+    <li>Perfil Dono (acesso completo)</li>
+    <li>Perfil Balcão (vendas)</li>
+    <li>Perfil Contadora (fiscal e relatórios)</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Configurações</h2>
+  <ul>
+    <li>Dados da empresa</li>
+    <li>Cor da marca</li>
+    <li>Emissão automática de notas</li>
+    <li>Modo de cálculo dos tributos</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Geral</h2>
+  <ul>
+    <li>Uso no celular, tablet e computador</li>
+    <li>Instalável como aplicativo</li>
+    <li>Tour guiado para novos usuários</li>
+    <li>Impressão de notas, orçamentos e relatórios</li>
+    <li>Acessibilidade (teclado e leitores de tela)</li>
+  </ul>
+</section>
+</div>
+
+<p class="nota">Versão de demonstração: notas, pagamentos e tributos são simulados e não têm valor fiscal.</p>
+</body>
+</html>

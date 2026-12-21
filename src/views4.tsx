@@ -46,14 +46,14 @@ export function PixModal({ venda, fechar }: { venda: Venda; fechar: () => void }
     await acoes.pagamentoMaquina(valor, 'pix', 1, 'Pix', venda.id)
   }
   return (
-    <div className="modal" onClick={fechar}>
+    <div className="modal" role="dialog" aria-modal="true" onClick={fechar}>
       <div onClick={(x) => x.stopPropagation()} style={{ maxWidth: 420, textAlign: 'center' }}>
         <h2>Pix — venda #{venda.numero}</h2>
         <div style={{ fontSize: 28, fontWeight: 800 }}>{money(valor)}</div>
         {img && <img src={img} alt="QR Code Pix simulado" style={{ background: '#fff', padding: 8, borderRadius: 10, margin: '12px 0' }} />}
         <div className="mut" style={{ fontSize: 12, wordBreak: 'break-all' }}>{codigo}</div>
         <div className="alert warn" style={{ marginTop: 10, fontSize: 12 }}>QR de demonstração. Na versão real, é gerado pelo banco/gateway e o pagamento chega por aviso automático.</div>
-        {ok ? <div className="alert ok">✔ Pix recebido — venda baixada e nota emitida.</div> : <button className="btn pri" onClick={pagar}>Simular Pix recebido</button>}
+        {ok ? <div className="alert ok">Pix recebido — venda baixada e nota emitida.</div> : <button className="btn pri" onClick={pagar}>Simular Pix recebido</button>}
         <div style={{ marginTop: 10 }}><button className="btn" onClick={fechar}>Fechar</button></div>
       </div>
     </div>
@@ -71,7 +71,7 @@ export function ImportarCsv({ fechar }: { fechar: () => void }) {
     const novos: Item[] = linhas.slice(1).map((l, i) => {
       const c = l.split(';')
       const tipo = c[1]?.trim().toLowerCase().startsWith('s') ? 'servico' : 'produto'
-      return { id: `imp${Date.now()}${i}`, nome: c[0]?.trim(), tipo, categoria: c[2]?.trim() || 'Importados', codigo: c[3]?.trim() || '36041000', cst: '000', cClassTrib: '000001', preco: num(c[4]), custo: num(c[5]), unidade: 'UN', estoque: num(c[6]), minimo: num(c[7]), lote: c[8]?.trim() || undefined, validade: c[9]?.trim() || undefined } as Item
+      return { id: `imp${Date.now()}${i}`, nome: c[0]?.trim(), tipo, categoria: c[2]?.trim() || 'Importados', codigo: c[3]?.trim() || '36041000', cst: '000', cClassTrib: '000001', preco: num(c[4]), custo: num(c[5]), unidade: 'UN', estoque: num(c[6]), minimo: num(c[7]), lote: c[8]?.trim() || undefined, validade: /^\d{4}-\d{2}-\d{2}$/.test(c[9]?.trim() ?? '') ? c[9].trim() : undefined } as Item
     }).filter((i) => i.nome && i.preco > 0)
     acoes.importarItens(novos)
     setMsg(`${novos.length} item(ns) importado(s).`)
@@ -83,11 +83,11 @@ export function ImportarCsv({ fechar }: { fechar: () => void }) {
     a.click()
   }
   return (
-    <div className="modal" onClick={fechar}>
+    <div className="modal" role="dialog" aria-modal="true" onClick={fechar}>
       <div onClick={(x) => x.stopPropagation()}>
         <h2>Importar produtos e serviços (planilha CSV)</h2>
         <p className="mut" style={{ fontSize: 13 }}>No Excel: salvar como “CSV (separado por ponto e vírgula)”. Colunas: nome; tipo (produto/serviço); categoria; código NCM/NBS; preço; custo; estoque; mínimo; lote; validade.</p>
-        <button className="btn" onClick={baixar}>⬇ Baixar planilha-modelo</button>
+        <button className="btn" onClick={baixar}>Baixar planilha-modelo</button>
         <div style={{ margin: '12px 0' }}><input type="file" accept=".csv,text/csv" onChange={(x) => x.target.files?.[0] && ler(x.target.files[0])} /></div>
         {msg && <div className="alert ok">{msg}</div>}
         <div style={{ textAlign: 'right' }}><button className="btn" onClick={fechar}>Fechar</button></div>

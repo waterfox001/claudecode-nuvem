@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Ideal Fogos — Módulos do sistema</title>
+<style>
+  @page { size: A4; margin: 15mm 16mm 16mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Inter Variable', Inter, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #0f1b2d; font-size: 10pt; line-height: 1.45; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  header { border-bottom: 2px solid #14243a; padding-bottom: 8px; margin-bottom: 12px; }
+  h1 { color: #14243a; font-size: 21pt; letter-spacing: -.02em; margin: 0; }
+  header p { color: #64748b; margin: 3px 0 0; font-size: 10.5pt; }
+  h2 { color: #14243a; font-size: 12.5pt; margin: 14px 0 4px; display: flex; align-items: baseline; gap: 8px; }
+  h2 small { color: #64748b; font-weight: 400; font-size: 9.5pt; }
+  .exp { color: #475569; margin: 0 0 6px; font-size: 9.5pt; }
+  .mods { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .mod { display: flex; gap: 8px; padding: 5px 0; border-bottom: 1px solid #eef1f5; break-inside: avoid; }
+  .n { flex: none; width: 22px; height: 22px; border-radius: 6px; background: #eff6ff; color: #2563eb; font-weight: 700; font-size: 9pt; display: flex; align-items: center; justify-content: center; }
+  .base .n { background: #14243a; color: #fff; }
+  .mod b { color: #14243a; display: block; }
+  .mod span { color: #64748b; font-size: 9pt; }
+  .caixa { border: 1px solid #d3defb; background: #f5f8ff; border-radius: 10px; padding: 8px 12px; }
+  .precos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
+  .card { border: 1px solid #e8ecf1; border-radius: 10px; padding: 10px 12px; }
+  .card.dest { border-color: #2563eb; }
+  .rot { color: #64748b; font-size: 9pt; }
+  .val { color: #14243a; font-size: 17pt; font-weight: 650; letter-spacing: -.02em; }
+  .par { color: #2563eb; font-size: 9.5pt; font-weight: 600; }
+  ul { margin: 4px 0; padding-left: 16px; }
+  li { margin: 1px 0; }
+  .obs { font-size: 9pt; color: #475569; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Ideal Fogos — Módulos do sistema</h1>
+  <p>Sistema de vendas e notas fiscais. Você escolhe os módulos e monta o sistema do seu jeito.</p>
+</header>
+
+<div class="caixa exp" style="margin-bottom:4px">
+  <b>Como funciona:</b> o sistema tem <b>18 módulos</b>. Os <b>6 módulos da base são obrigatórios</b>, porque sem eles o sistema não funciona. Os outros 12 são opcionais: você leva só os que quiser e pode acrescentar os demais quando quiser.
+</div>
+
+<h2>Base <small>6 módulos obrigatórios</small></h2>
+<div class="mods base">
+  <div class="mod"><div class="n">1</div><div><b>Painel</b><span>Faturamento, lucro, gráfico de vendas e alertas</span></div></div>
+  <div class="mod"><div class="n">2</div><div><b>Venda rápida (PDV)</b><span>Venda no balcão, no computador ou no celular</span></div></div>
+  <div class="mod"><div class="n">3</div><div><b>Vendas</b><span>Histórico de vendas e pagamentos pendentes</span></div></div>
+  <div class="mod"><div class="n">4</div><div><b>Produtos e estoque</b><span>Cadastro, preço, custo, margem e estoque mínimo</span></div></div>
+  <div class="mod"><div class="n">5</div><div><b>Clientes</b><span>Cadastro com CPF/CNPJ e total comprado</span></div></div>
+  <div class="mod"><div class="n">6</div><div><b>Usuários e acessos</b><span>Perfis para dono, balcão e contadora</span></div></div>
+</div>
+
+<h2>Opcionais <small>12 módulos, escolha os que quiser</small></h2>
+<div class="mods">
+  <div class="mod"><div class="n">7</div><div><b>Pix</b><span>QR Code com o valor e baixa automática da venda</span></div></div>
+  <div class="mod"><div class="n">8</div><div><b>Maquininha</b><span>Cobrança no cartão e baixa automática da venda</span></div></div>
+  <div class="mod"><div class="n">9</div><div><b>Notas de produto</b><span>NF-e e NFC-e, emissão em lote e reemissão</span></div></div>
+  <div class="mod"><div class="n">10</div><div><b>Notas de serviço</b><span>NFS-e para shows e serviços</span></div></div>
+  <div class="mod"><div class="n">11</div><div><b>Cálculo de tributos</b><span>CBS e IBS da reforma tributária (precisa do 9 ou 10)</span></div></div>
+  <div class="mod"><div class="n">12</div><div><b>Conferência da maquininha</b><span>Confere o dia e aponta diferenças (precisa do 8)</span></div></div>
+  <div class="mod"><div class="n">13</div><div><b>Lote e validade</b><span>Vende primeiro o lote que vence antes</span></div></div>
+  <div class="mod"><div class="n">14</div><div><b>Shows e eventos</b><span>Agenda, checklist de segurança e orçamento</span></div></div>
+  <div class="mod"><div class="n">15</div><div><b>Licenças e documentos</b><span>Aviso antes de vencer alvará, vistoria etc.</span></div></div>
+  <div class="mod"><div class="n">16</div><div><b>Contabilidade</b><span>Resumos e arquivos para a contadora</span></div></div>
+  <div class="mod"><div class="n">17</div><div><b>Relatório mensal</b><span>Relatório do mês pronto para imprimir</span></div></div>
+  <div class="mod"><div class="n">18</div><div><b>Consultas rápidas</b><span>Perguntas sobre o negócio em português</span></div></div>
+</div>
+<p class="obs">Em todos os pacotes: configurações, uso no celular e tablet, instalação como aplicativo e tour guiado.</p>
+
+<h2>Valores</h2>
+<div class="precos">
+  <div class="card">
+    <div class="rot">Por módulo</div>
+    <div class="val">R$ 188</div>
+    <div class="obs">monte o sistema do seu jeito</div>
+  </div>
+  <div class="card">
+    <div class="rot">Mínimo (base, 6 módulos)</div>
+    <div class="val">R$ 1.128</div>
+    <div class="par">ou 12x de R$ 94</div>
+  </div>
+  <div class="card dest">
+    <div class="rot">Completo (18 módulos)</div>
+    <div class="val">R$ 3.384</div>
+    <div class="par">ou 12x de R$ 282</div>
+  </div>
+</div>
+<ul class="obs" style="margin-top:8px">
+  <li>Parcelamento em até 12x sem juros.</li>
+  <li>Módulo acrescentado depois da entrega: R$ 250 cada.</li>
+  <li>Hospedagem, emissor de notas e suporte mensal: valor à parte, conforme os módulos escolhidos.</li>
+</ul>
+
+</body>
+</html>

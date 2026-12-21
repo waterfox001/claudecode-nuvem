@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Ideal Fogos — Proposta</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Inter Variable', Inter, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #0f1b2d; font-size: 10.5pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1, h2 { color: #14243a; letter-spacing: -.02em; margin: 0; }
+  h1 { font-size: 24pt; line-height: 1.15; }
+  h2 { font-size: 13pt; margin: 12px 0 6px; padding-bottom: 5px; border-bottom: 1px solid #e8ecf1; }
+  p { margin: 5px 0; }
+  ul { margin: 4px 0; padding-left: 16px; }
+  li { margin: 1px 0; }
+  .topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .marca { display: flex; align-items: center; gap: 10px; font-weight: 600; color: #14243a; font-size: 12pt; }
+  .marca svg { width: 32px; height: 32px; }
+  .data { color: #64748b; font-size: 9.5pt; text-align: right; }
+  .eyebrow { color: #2563eb; font-weight: 600; font-size: 9pt; text-transform: uppercase; letter-spacing: .08em; }
+  .sub { color: #64748b; font-size: 11.5pt; margin-top: 6px; }
+  img { width: 100%; border: 1px solid #e8ecf1; border-radius: 8px; display: block; }
+  .imgs { display: grid; grid-template-columns: 1fr 44mm; gap: 10px; align-items: start; margin-top: 14px; }
+  .imgs .cel { max-height: 84mm; object-fit: cover; object-position: top; }
+  .func { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; }
+  .func div { padding: 5px 0; border-bottom: 1px solid #f1f4f8; }
+  .func b { color: #14243a; }
+  .func span { color: #475569; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; color: #64748b; font-weight: 500; font-size: 9pt; border-bottom: 1px solid #e8ecf1; padding: 6px 8px; }
+  td { border-bottom: 1px solid #e8ecf1; padding: 5px 8px; vertical-align: top; }
+  .preco { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { border: 1px solid #e8ecf1; border-radius: 10px; padding: 10px 14px; }
+  .card .rot { color: #64748b; font-size: 9pt; }
+  .card .val { color: #14243a; font-size: 20pt; font-weight: 650; letter-spacing: -.02em; }
+  .card p { font-size: 9.5pt; color: #475569; }
+  .cols { font-size: 9.5pt; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  h3 { font-size: 10.5pt; color: #14243a; margin: 10px 0 2px; }
+  .passos { counter-reset: p; list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .passos li { counter-increment: p; border: 1px solid #e8ecf1; border-radius: 8px; padding: 7px 10px; font-size: 9.5pt; }
+  .passos li::before { content: counter(p); display: block; color: #2563eb; font-weight: 700; font-size: 13pt; }
+  .quebra { break-before: page; }
+  .ass { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px; font-size: 9.5pt; color: #64748b; }
+  .ass div { border-top: 1px solid #94a3b8; padding-top: 5px; }
+</style>
+</head>
+<body>
+
+<div class="topo">
+  <div class="marca"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#14243A"/><path d="M18.5 7 11 18h6l-2.5 7L22 14h-6z" fill="#2563EB"/></svg>Ideal Fogos</div>
+  <div class="data">Proposta comercial<br />Válida por 15 dias</div>
+</div>
+
+<div class="eyebrow">Proposta</div>
+<h1>Sistema de vendas e notas fiscais</h1>
+<p class="sub">Vendas, notas, pagamentos, estoque e shows em um só lugar. Funciona no computador e no celular.</p>
+
+<div class="imgs">
+  <img src="painel.png" alt="" />
+  <img class="cel" src="cel-painel.png" alt="" />
+</div>
+
+<h2>O que o sistema terá</h2>
+<div class="func">
+  <div><b>Vendas (PDV)</b> <span>— venda rápida de produtos e serviços</span></div>
+  <div><b>Pagamentos</b> <span>— Pix com QR Code e maquininha</span></div>
+  <div><b>Notas fiscais</b> <span>— NF-e, NFC-e e NFS-e, emissão em lote e reemissão</span></div>
+  <div><b>Tributos</b> <span>— cálculo de CBS e IBS (reforma tributária)</span></div>
+  <div><b>Conferência da maquininha</b> <span>— diária, com aviso de divergências</span></div>
+  <div><b>Estoque</b> <span>— lote e validade, sai primeiro o que vence antes</span></div>
+  <div><b>Shows e eventos</b> <span>— agenda, checklist de segurança e orçamento</span></div>
+  <div><b>Licenças</b> <span>— aviso antes de vencer alvará, vistoria etc.</span></div>
+  <div><b>Contabilidade</b> <span>— relatório mensal e arquivos para a contadora</span></div>
+  <div><b>Painel</b> <span>— faturamento, lucro, alertas e consultas rápidas</span></div>
+  <div><b>Acessos</b> <span>— perfis para dono, balcão e contadora</span></div>
+  <div><b>Clientes e produtos</b> <span>— cadastros e importação por planilha</span></div>
+</div>
+
+<h2 class="quebra">Etapas e prazos</h2>
+<table>
+  <tr><th>Etapa</th><th>O que entra</th><th style="white-space:nowrap">Prazo</th></tr>
+  <tr><td><b>1</b></td><td>Sistema no ar: vendas, produtos, estoque, lotes, clientes, shows, licenças e relatórios</td><td style="white-space:nowrap">3 a 4 semanas</td></tr>
+  <tr><td><b>2</b></td><td>Notas fiscais válidas</td><td style="white-space:nowrap">+3 a 4 semanas</td></tr>
+  <tr><td><b>3</b></td><td>Pix e maquininha automáticos, conferência diária</td><td style="white-space:nowrap">+2 a 3 semanas</td></tr>
+  <tr><td><b>4</b></td><td>Ajustes finais e treinamento da equipe</td><td style="white-space:nowrap">+1 semana</td></tr>
+</table>
+<p style="font-size:9.5pt;color:#64748b">Prazo total de até 90 dias. Conta a partir do pagamento da entrada, das respostas ao questionário e da entrega do certificado digital.</p>
+
+<h2>Investimento</h2>
+<div class="preco">
+  <div class="card">
+    <div class="rot">Implantação (pagamento único)</div>
+    <div class="val">R$ 6.000</div>
+    <p>50% na assinatura e 50% na entrega da etapa 1, ou em 3 parcelas.</p>
+  </div>
+  <div class="card">
+    <div class="rot">Mensalidade</div>
+    <div class="val">R$ 500<span style="font-size:11pt;font-weight:500;color:#64748b">/mês</span></div>
+    <p>Cobrada a partir do início do uso. Inclui hospedagem, emissão de até 500 notas por mês, suporte e atualizações.</p>
+  </div>
+</div>
+
+<h2>Condições</h2>
+<div class="cols">
+  <div>
+    <h3>Incluso na mensalidade</h3>
+    <ul>
+      <li>Hospedagem e cópia de segurança diária</li>
+      <li>Emissão de até 500 notas por mês</li>
+      <li>Suporte por WhatsApp em horário comercial</li>
+      <li>Atualizações por mudança na lei</li>
+    </ul>
+    <h3>Não incluso</h3>
+    <ul>
+      <li>Certificado digital A1</li>
+      <li>Taxas do Pix e da maquininha</li>
+      <li>Equipamentos e serviço de contabilidade</li>
+      <li>Funcionalidades novas (orçadas à parte)</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Cabe ao cliente</h3>
+    <ul>
+      <li>Certificado digital e liberação na Sefaz e na prefeitura</li>
+      <li>Lista de produtos e dados da empresa</li>
+      <li>Conferência dos códigos fiscais com o contador</li>
+    </ul>
+    <h3>Contrato</h3>
+    <ul>
+      <li>Mínimo de 12 meses</li>
+      <li>Reajuste anual pelo IPCA</li>
+      <li>Cancelamento com aviso de 30 dias</li>
+      <li>Os dados são do cliente e são entregues em planilha se houver cancelamento</li>
+    </ul>
+  </div>
+</div>
+
+<h2>Próximos passos</h2>
+<ol class="passos">
+  <li>Responder o questionário</li>
+  <li>Aprovar a proposta</li>
+  <li>Pagar a entrada</li>
+  <li>Início do projeto</li>
+</ol>
+
+<div class="ass">
+  <div>Ideal Fogos</div>
+  <div>Responsável pelo desenvolvimento</div>
+</div>
+
+</body>
+</html>
